@@ -1,0 +1,6 @@
+# Editor/tool-specific local config, not part of the project itself
+.claude/
+
+# OS cruft
+.DS_Store
+Thumbs.db

@@ -1,0 +1,91 @@
+/*
+  BUTTON.CSS
+  ----------
+  Base ".btn" class holds everything every button shares (padding shape,
+  font, transition). Modifier classes like ".btn--primary" only change
+  what's DIFFERENT about that variant. This is the BEM-ish pattern:
+  block ("btn") + modifier ("btn--primary").
+*/
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-sm);
+  font-weight: 600;
+  border-radius: var(--radius-full);
+  white-space: nowrap;
+  transition: transform var(--transition-fast), box-shadow var(--transition-fast),
+    background var(--transition-fast), color var(--transition-fast);
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ---------- Sizes ---------- */
+.btn--sm {
+  padding: var(--space-xs) var(--space-md);
+  font-size: 0.85rem;
+}
+
+.btn--md {
+  padding: var(--space-sm) var(--space-lg);
+  font-size: 0.95rem;
+}
+
+.btn--lg {
+  padding: var(--space-md) var(--space-xl);
+  font-size: 1.05rem;
+}
+
+.btn--full {
+  width: 100%;
+}
+
+/* ---------- Variants ---------- */
+
+/* Primary: solid fill, used for the main call-to-action. A flat solid
+   color rather than a gradient/glow, matching the calm design direction. */
+.btn--primary {
+  background: var(--color-primary);
+  color: #ffffff;
+  box-shadow: var(--shadow-sm);
+}
+
+.btn--primary:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+  background: var(--color-primary-dark);
+  box-shadow: var(--shadow-md);
+}
+
+/* Secondary: glass / outline style, used for lower-emphasis actions */
+.btn--secondary {
+  background: var(--color-surface);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: var(--glass-border);
+  color: var(--color-text);
+}
+
+.btn--secondary:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+/* Ghost: text-only, used inside cards / minor actions */
+.btn--ghost {
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+
+.btn--ghost:hover:not(:disabled) {
+  color: var(--color-primary);
+  background: var(--color-bg-secondary);
+}

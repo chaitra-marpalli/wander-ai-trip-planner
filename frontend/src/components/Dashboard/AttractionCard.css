@@ -1,0 +1,26 @@
+.attraction-card {
+  justify-content: space-between;
+}
+
+.attraction-card__save-btn {
+  margin-top: var(--space-sm);
+  align-self: flex-start;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-primary);
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.attraction-card__save-btn:hover:not(:disabled) {
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.attraction-card__save-btn:disabled {
+  color: var(--color-text-muted);
+  cursor: default;
+}

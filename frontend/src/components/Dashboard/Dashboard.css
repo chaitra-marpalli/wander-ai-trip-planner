@@ -1,0 +1,24 @@
+.dashboard {
+  padding-bottom: var(--space-2xl);
+}
+
+.dashboard-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-md);
+  margin-top: calc(var(--space-lg) * -1);
+  position: relative;
+  z-index: 2;
+}
+
+.dashboard-tips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: var(--space-lg);
+}
+
+.dashboard-footer {
+  display: flex;
+  justify-content: center;
+  padding-top: var(--space-xl);
+}

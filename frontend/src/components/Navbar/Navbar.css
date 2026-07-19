@@ -1,0 +1,176 @@
+/*
+  NAVBAR.CSS
+  ----------
+  The glassmorphism effect comes from 3 things working together:
+  1. A semi-transparent background (var(--color-surface))
+  2. backdrop-filter: blur(...) — blurs whatever is BEHIND the element
+  3. A subtle 1px border to catch the light and define the edge
+*/
+
+.navbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  width: 100%;
+  padding: var(--space-md) 0;
+}
+
+.navbar__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+
+  background: var(--color-surface);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+
+  padding: var(--space-sm) var(--space-lg);
+  transition: background var(--transition-base), box-shadow var(--transition-base);
+}
+
+.navbar__logo {
+  font-size: 1.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--color-primary);
+}
+
+.navbar__links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.navbar__link {
+  position: relative;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: var(--color-text-secondary);
+  padding: var(--space-xs) 0;
+  transition: color var(--transition-fast);
+}
+
+.navbar__link:hover {
+  color: var(--color-text);
+}
+
+.navbar__link--active {
+  color: var(--color-primary);
+}
+
+/* Small underline indicator under the active link */
+.navbar__link--active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 100%;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--gradient-primary);
+}
+
+.navbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.navbar__theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  color: var(--color-text);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  transition: transform var(--transition-fast), background var(--transition-fast), scale var(--transition-fast);
+}
+
+.navbar__theme-toggle:hover {
+  transform: scale(1.08);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.navbar__theme-toggle svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Hamburger button — hidden by default, only shown below the mobile
+   breakpoint (see the media query at the bottom of this file). Built
+   from 3 plain <span> bars rather than an icon font/SVG library. */
+.navbar__menu-toggle {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+}
+
+.navbar__menu-toggle span {
+  width: 18px;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--color-text);
+}
+
+/* The mobile dropdown panel — same glass style as the navbar pill
+   itself, positioned just below it. Only rendered when open (see
+   Navbar.jsx), and only ever shown on small screens via this file's
+   media query. */
+.navbar__mobile-menu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+  padding: var(--space-md) var(--space-lg);
+  background: var(--color-surface);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: var(--glass-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+  animation: mobile-menu-in var(--transition-base);
+}
+
+@keyframes mobile-menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.navbar__mobile-menu .navbar__link {
+  padding: var(--space-sm) 0;
+  font-size: 1rem;
+}
+
+/* Below this width, the logo + 4 links + toggle button no longer fit
+   comfortably on one row — swap the inline link row for the hamburger
+   + dropdown instead. */
+@media (max-width: 640px) {
+  .navbar__links--desktop {
+    display: none;
+  }
+
+  .navbar__menu-toggle {
+    display: flex;
+  }
+}

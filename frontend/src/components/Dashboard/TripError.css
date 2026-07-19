@@ -1,0 +1,31 @@
+.trip-error {
+  min-height: 50vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--space-sm);
+  padding: var(--space-2xl) var(--space-lg);
+}
+
+.trip-error__icon {
+  font-size: 2.5rem;
+}
+
+.trip-error__title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.trip-error__message {
+  color: var(--color-text-secondary);
+  max-width: 44ch;
+  margin-bottom: var(--space-sm);
+}
+
+.trip-error__actions {
+  display: flex;
+  gap: var(--space-md);
+}

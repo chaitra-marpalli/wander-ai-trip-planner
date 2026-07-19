@@ -1,0 +1,83 @@
+/*
+  INDEX.CSS
+  ---------
+  Global reset + base element styles.
+  This file runs ONCE for the whole app (imported in main.jsx).
+  It should only contain resets and defaults — never component-specific
+  styles (those live next to each component, e.g. Navbar.css).
+*/
+
+@import "./styles/theme.css";
+
+/* A simple, safe reset. We don't use a heavy reset library because
+   this project intentionally avoids "unnecessary dependencies". */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-family);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  min-height: 100vh;
+  transition: background-color var(--transition-base), color var(--transition-base);
+}
+
+/* Links and buttons shouldn't keep ugly default browser styling */
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  background: none;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+ul,
+ol {
+  list-style: none;
+}
+
+/* Reusable container to keep page content centered with consistent
+   left/right padding on every page. */
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 var(--space-lg);
+}
+
+/* On small phones, --space-lg (24px) on both sides eats a meaningful
+   chunk of a ~320-375px viewport — tighten it so card grids and forms
+   have more real room to breathe. */
+@media (max-width: 480px) {
+  .container {
+    padding: 0 var(--space-md);
+  }
+}
+
+/* Custom scrollbar — small polish detail for a premium feel */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-primary);
+  border-radius: var(--radius-full);
+}

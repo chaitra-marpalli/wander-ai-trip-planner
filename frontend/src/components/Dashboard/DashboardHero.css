@@ -1,0 +1,178 @@
+.dashboard-hero {
+  position: relative;
+  overflow: hidden;
+  min-height: 380px;
+  border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+}
+
+.dashboard-hero__background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+/* A moving highlight sweep shown only while the real photo is still
+   loading — this IS the "loading skeleton": the gradient blobs behind
+   it are attractive enough to serve as both the placeholder and the
+   final fallback if no photo is ever found, so this is just an extra
+   cue that something is actively loading. */
+.dashboard-hero__background--shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.08) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-sweep 1.8s ease-in-out infinite;
+}
+
+@keyframes shimmer-sweep {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-hero__background--shimmer::after {
+    animation: none;
+  }
+}
+
+/* The real photo, faded in only once fully loaded (see the
+   `onLoad` handler in DashboardHero.jsx) so it's never shown
+   half-rendered or flashing in abruptly. */
+.dashboard-hero__photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.dashboard-hero__photo--visible {
+  opacity: 1;
+}
+
+/* Dark scrim so the title/overview text stays readable over a bright
+   photo — reuses the --gradient-hero-overlay variable from theme.css. */
+.dashboard-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--gradient-hero-overlay);
+}
+
+/* Required by Unsplash's API guidelines: visible attribution whenever
+   one of their photos is displayed. */
+.dashboard-hero__credit {
+  position: absolute;
+  right: var(--space-md);
+  bottom: var(--space-md);
+  z-index: 1;
+  padding: 2px var(--space-sm);
+  border-radius: var(--radius-sm);
+  background: rgba(0, 0, 0, 0.35);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 0.7rem;
+}
+
+.dashboard-hero__credit:hover {
+  text-decoration: underline;
+  color: #fff;
+}
+
+.dashboard-hero__blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.28;
+}
+
+.dashboard-hero__blob--one {
+  width: 380px;
+  height: 380px;
+  top: -20%;
+  right: -5%;
+  background: var(--color-primary-light);
+}
+
+.dashboard-hero__blob--two {
+  width: 320px;
+  height: 320px;
+  bottom: -25%;
+  left: -8%;
+  background: var(--color-accent);
+}
+
+.dashboard-hero__content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding-top: var(--space-2xl);
+  padding-bottom: var(--space-xl);
+}
+
+.dashboard-hero__eyebrow {
+  display: inline-block;
+  width: fit-content;
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: var(--glass-border);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.dashboard-hero__title {
+  font-size: clamp(2rem, 4.5vw, 3.2rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--color-text);
+}
+
+.dashboard-hero__overview {
+  max-width: 65ch;
+  font-size: 1.05rem;
+  color: var(--color-text-secondary);
+}
+
+.dashboard-hero__map-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  width: fit-content;
+  margin-top: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: var(--glass-border);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text);
+  transition: transform var(--transition-fast), background var(--transition-fast), color var(--transition-fast);
+}
+
+.dashboard-hero__map-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  background: var(--color-primary);
+  color: #fff;
+}

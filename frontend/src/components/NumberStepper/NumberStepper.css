@@ -1,0 +1,37 @@
+.number-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xl);
+}
+
+.number-stepper__btn {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  font-size: 1.5rem;
+  font-weight: 600;
+  background: var(--color-surface);
+  border: var(--glass-border);
+  color: var(--color-text);
+  transition: transform var(--transition-fast), background var(--transition-fast);
+}
+
+.number-stepper__btn:hover:not(:disabled) {
+  background: var(--color-primary);
+  color: #fff;
+  transform: scale(1.06);
+}
+
+.number-stepper__btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.number-stepper__value {
+  min-width: 60px;
+  text-align: center;
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
