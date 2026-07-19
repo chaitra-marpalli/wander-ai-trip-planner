@@ -4,8 +4,13 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000
 
 // If the backend itself hangs (not just Gemini being slow — the backend
 // already times out its OWN Gemini call after 25s), give it a little
-// longer than that before giving up on our end too.
-const CLIENT_TIMEOUT_MS = 30000;
+// longer than that before giving up on our end too. Set generously
+// high because free-tier hosts like Render spin the server down after
+// inactivity — the FIRST request after a period of no traffic can take
+// 30-60s just for the container to wake up, before Gemini is even
+// called. A short timeout here would misreport that normal cold start
+// as a failure.
+const CLIENT_TIMEOUT_MS = 60000;
 
 /*
   useTripPlanner()

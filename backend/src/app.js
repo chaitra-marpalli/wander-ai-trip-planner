@@ -11,7 +11,16 @@ import { errorHandler } from "./middleware/errorHandler.js";
 // import `app` directly without opening a real network port.
 const app = express();
 
-app.use(cors()); // allows the Vite dev server (different port) to call this API
+// In local dev, ALLOWED_ORIGINS is unset, so this allows any origin —
+// exactly the old behavior, since the Vite dev server's port can vary.
+// In production (e.g. Render), set ALLOWED_ORIGINS to your deployed
+// frontend's URL(s), comma-separated, so the API isn't callable from
+// arbitrary websites once the origin is known.
+const allowedOrigins = process.env.ALLOWED_ORIGINS
+  ? process.env.ALLOWED_ORIGINS.split(",").map((origin) => origin.trim())
+  : true; // true = reflect any request origin (cors package's "allow all")
+
+app.use(cors({ origin: allowedOrigins }));
 app.use(express.json()); // parses incoming JSON request bodies into req.body
 
 // Simple endpoint to confirm the server is alive — useful when
