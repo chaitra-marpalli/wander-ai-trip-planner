@@ -5,6 +5,9 @@
   "type": "module",
   "description": "Express API that turns Trip Wizard answers into a structured AI trip plan via the Gemini API.",
   "main": "server.js",
+  "engines": {
+    "node": ">=20.0.0"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "nodemon server.js"
