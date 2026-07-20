@@ -6,6 +6,7 @@ import InfoCard from "./InfoCard";
 import AttractionCard from "./AttractionCard";
 import ItineraryDay from "./ItineraryDay";
 import TipsCard from "./TipsCard";
+import { exportTripToPdf } from "../../utils/exportTripPdf";
 import "./Dashboard.css";
 
 /*
@@ -128,6 +129,9 @@ function Dashboard({ tripData, onPlanAnotherTrip }) {
       )}
 
       <div className="dashboard-footer container">
+        <Button variant="primary" onClick={() => exportTripToPdf(tripData)}>
+          ⬇️ Export as PDF
+        </Button>
         <Button variant="secondary" onClick={onPlanAnotherTrip}>
           Plan Another Trip
         </Button>

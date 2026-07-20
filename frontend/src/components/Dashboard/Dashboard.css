@@ -19,6 +19,8 @@
 
 .dashboard-footer {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: var(--space-md);
   padding-top: var(--space-xl);
 }
