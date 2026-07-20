@@ -1,23 +1,34 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { savePlace, isPlaceSaved } from "../../utils/savedPlacesStorage";
 import "./InfoCard.css";
 import "./AttractionCard.css";
 
 /*
   AttractionCard.jsx — like InfoCard, but with an "Add to My Places"
-  button wired to LocalStorage (see utils/savedPlacesStorage.js). The
-  My Places PAGE (Phase 6) will read back whatever gets saved here.
-
-  `useState(() => isPlaceSaved(...))` runs the check only once, on
-  first render, instead of on every re-render — the lazy initializer
-  form of useState.
+  button wired to savedPlacesStorage.js (Supabase, falling back to
+  LocalStorage — see that file). isPlaceSaved()/savePlace() are async
+  (a Supabase call is a network request), so the initial "already
+  saved?" check runs in an effect rather than a lazy useState
+  initializer, guarded against a stale update the same way
+  DashboardHero.jsx guards its own async image fetch.
 */
 function AttractionCard({ destination, name, description, category }) {
-  const [isSaved, setIsSaved] = useState(() => isPlaceSaved(destination, name));
+  const [isSaved, setIsSaved] = useState(false);
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    isPlaceSaved(destination, name).then((saved) => {
+      if (!isCancelled) setIsSaved(saved);
+    });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, [destination, name]);
 
   function handleAddToMyPlaces() {
-    savePlace({ destination, name, description, category });
-    setIsSaved(true);
+    savePlace({ destination, name, description, category }).then(() => setIsSaved(true));
   }
 
   return (

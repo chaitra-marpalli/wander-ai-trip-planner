@@ -68,6 +68,9 @@ export async function generateTrip(req, res) {
     // Log the full error server-side (for us to debug) but only send
     // the safe, user-facing message to the client.
     console.error(`[generateTrip] ${error.code || "UNKNOWN_ERROR"}:`, error.message);
+    if (error.cause) {
+      console.error("[generateTrip] underlying cause:", error.cause.message || error.cause);
+    }
 
     return res.status(status).json({
       error: true,

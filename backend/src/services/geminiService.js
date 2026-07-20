@@ -37,6 +37,16 @@ export async function generateTripPlan(promptText) {
   } catch (error) {
     if (error.code === "TIMEOUT") throw error;
 
+    // The generic NETWORK_ERROR thrown below is what the frontend
+    // sees (deliberately vague — never leak raw provider errors to
+    // end users). The ACTUAL reason lives here, in the server log
+    // only, so it's the first thing to check when trip generation
+    // fails but the real cause is a Gemini-side error (bad key,
+    // quota, model overloaded, etc.) rather than a real network
+    // outage.
+    console.error("[generateTripPlan] Gemini call failed:", error.message);
+    console.error(error);
+
     const networkError = new Error("Could not reach the AI service");
     networkError.code = "NETWORK_ERROR";
     networkError.cause = error;

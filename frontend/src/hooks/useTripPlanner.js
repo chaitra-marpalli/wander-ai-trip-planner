@@ -1,4 +1,6 @@
 import { useCallback, useRef, useState } from "react";
+import { saveSearchToHistory } from "../utils/searchHistoryStorage";
+import { saveTripToHistory } from "../utils/tripHistoryStorage";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
@@ -56,6 +58,11 @@ export function useTripPlanner() {
     setError(null);
     setLastAnswers(answers);
 
+    // Fire-and-forget: logging a search must never affect the trip
+    // generation flow, so its own failure (Supabase down, etc.) is
+    // swallowed here rather than surfaced as a trip-generation error.
+    saveSearchToHistory(answers).catch(() => {});
+
     try {
       const response = await fetch(`${API_BASE_URL}/api/trip/generate`, {
         method: "POST",
@@ -80,6 +87,7 @@ export function useTripPlanner() {
       if (activeRequestRef.current === controller) {
         setTripData(payload.data);
         setStatus("success");
+        saveTripToHistory(payload.data).catch(() => {});
       }
     } catch (caughtError) {
       // If a newer request has already taken over, this one's outcome

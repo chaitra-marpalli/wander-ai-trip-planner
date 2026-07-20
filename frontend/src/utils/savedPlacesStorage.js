@@ -1,20 +1,30 @@
 /*
   savedPlacesStorage.js
   ---------------------
-  All reads/writes to the "saved places" LocalStorage key live here, in
-  one place, instead of scattered across whichever component happens to
-  need them. Both the Dashboard's "Add to My Places" button (Phase 5)
-  and the My Places page (Phase 6) import these same functions, so
-  there's exactly one definition of what a "saved place" looks like and
-  exactly one place that knows the storage key's name.
+  All reads/writes for "saved places" (the My Places page), backed by
+  Supabase when it's configured and reachable, falling back to
+  LocalStorage otherwise (see withSupabaseFallback.js). Both the
+  Dashboard's "Add to My Places" button and the My Places page import
+  these same functions, so there's exactly one definition of what a
+  "saved place" looks like.
 
-  This is plain JavaScript, not a React hook — LocalStorage itself isn't
-  "reactive" (writing to it doesn't automatically re-render anything),
-  so each component that uses these functions is responsible for storing
-  the result in its own React state afterward.
+  Every exported function is now async (Supabase is a network call),
+  so callers must await/`.then()` — see AttractionCard.jsx and
+  MyPlaces.jsx for the useEffect-based pattern this requires.
+
+  NOTE: Supabase and LocalStorage are two independent stores, not one
+  synced store. If a save happens via Supabase but a later remove
+  falls back to LocalStorage (because Supabase became unreachable in
+  between), that removal won't find the Supabase-created row — this
+  matches "gracefully degrade when Supabase is down", not "keep both
+  stores perfectly consistent across flaky network conditions".
 */
 
+import { supabase, getAnonymousUserId } from "../services/supabaseClient";
+import { withSupabaseFallback } from "./withSupabaseFallback";
+
 const STORAGE_KEY = "wander-saved-places";
+const TABLE = "saved_places";
 
 // Builds a stable, unique id from destination + attraction name, so
 // saving the same attraction twice (e.g. from two different trips to
@@ -23,11 +33,15 @@ function makePlaceId(destination, name) {
   return `${destination}::${name}`.toLowerCase().trim().replace(/\s+/g, "-");
 }
 
-// Reads the full saved-places array. Wrapped in try/catch because
-// localStorage can theoretically contain corrupted or hand-edited JSON
-// (or be unavailable in some browser privacy modes) — we never want a
-// bad storage value to crash the app, just fall back to an empty list.
-function readAllPlaces() {
+// ---------------------------------------------------------------
+// LocalStorage backend
+// ---------------------------------------------------------------
+
+// Wrapped in try/catch because LocalStorage can theoretically contain
+// corrupted or hand-edited JSON (or be unavailable in some browser
+// privacy modes) — we never want a bad storage value to crash the app,
+// just fall back to an empty list.
+function readLocalPlaces() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     return raw ? JSON.parse(raw) : [];
@@ -36,24 +50,21 @@ function readAllPlaces() {
   }
 }
 
-function writeAllPlaces(places) {
+function writeLocalPlaces(places) {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(places));
 }
 
-export function getSavedPlaces() {
-  return readAllPlaces();
+function localGetSavedPlaces() {
+  return readLocalPlaces();
 }
 
-export function isPlaceSaved(destination, name) {
+function localIsPlaceSaved(destination, name) {
   const id = makePlaceId(destination, name);
-  return readAllPlaces().some((place) => place.id === id);
+  return readLocalPlaces().some((place) => place.id === id);
 }
 
-// Adds a place if it isn't already saved. Returns the updated list so
-// the calling component can immediately update its own state without a
-// second read.
-export function savePlace({ destination, name, description, category }) {
-  const places = readAllPlaces();
+function localSavePlace({ destination, name, description, category }) {
+  const places = readLocalPlaces();
   const id = makePlaceId(destination, name);
 
   if (places.some((place) => place.id === id)) {
@@ -71,20 +82,141 @@ export function savePlace({ destination, name, description, category }) {
   };
 
   const updatedPlaces = [...places, newPlace];
-  writeAllPlaces(updatedPlaces);
+  writeLocalPlaces(updatedPlaces);
   return updatedPlaces;
+}
+
+function localRemovePlace(id) {
+  const updatedPlaces = readLocalPlaces().filter((place) => place.id !== id);
+  writeLocalPlaces(updatedPlaces);
+  return updatedPlaces;
+}
+
+function localToggleVisited(id) {
+  const updatedPlaces = readLocalPlaces().map((place) =>
+    place.id === id ? { ...place, visited: !place.visited } : place,
+  );
+  writeLocalPlaces(updatedPlaces);
+  return updatedPlaces;
+}
+
+// ---------------------------------------------------------------
+// Supabase backend
+// ---------------------------------------------------------------
+
+function mapRow(row) {
+  return {
+    id: row.id,
+    destination: row.destination,
+    name: row.name,
+    description: row.description,
+    category: row.category,
+    visited: row.visited,
+    savedAt: row.created_at,
+  };
+}
+
+async function supabaseGetSavedPlaces() {
+  const userId = await getAnonymousUserId();
+  const { data, error } = await supabase
+    .from(TABLE)
+    .select("*")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: true });
+
+  if (error) throw error;
+  return data.map(mapRow);
+}
+
+async function supabaseIsPlaceSaved(destination, name) {
+  const userId = await getAnonymousUserId();
+  const { data, error } = await supabase
+    .from(TABLE)
+    .select("id")
+    .eq("user_id", userId)
+    .eq("place_key", makePlaceId(destination, name))
+    .maybeSingle();
+
+  if (error) throw error;
+  return Boolean(data);
+}
+
+async function supabaseSavePlace({ destination, name, description, category }) {
+  const userId = await getAnonymousUserId();
+  const { error } = await supabase.from(TABLE).insert({
+    user_id: userId,
+    place_key: makePlaceId(destination, name),
+    destination,
+    name,
+    description,
+    category,
+  });
+
+  // Postgres unique-violation (23505) just means it was already saved
+  // — that's success, not a failure to fall back from.
+  if (error && error.code !== "23505") throw error;
+  return supabaseGetSavedPlaces();
+}
+
+async function supabaseRemovePlace(id) {
+  const userId = await getAnonymousUserId();
+  const { error } = await supabase.from(TABLE).delete().eq("id", id).eq("user_id", userId);
+  if (error) throw error;
+  return supabaseGetSavedPlaces();
+}
+
+async function supabaseToggleVisited(id) {
+  const userId = await getAnonymousUserId();
+  const places = await supabaseGetSavedPlaces();
+  const place = places.find((candidate) => candidate.id === id);
+  if (!place) return places;
+
+  const { error } = await supabase
+    .from(TABLE)
+    .update({ visited: !place.visited })
+    .eq("id", id)
+    .eq("user_id", userId);
+
+  if (error) throw error;
+  return supabaseGetSavedPlaces();
+}
+
+// ---------------------------------------------------------------
+// Public API — Supabase first, LocalStorage fallback
+// ---------------------------------------------------------------
+
+export function getSavedPlaces() {
+  return withSupabaseFallback("savedPlaces", supabaseGetSavedPlaces, localGetSavedPlaces);
+}
+
+export function isPlaceSaved(destination, name) {
+  return withSupabaseFallback(
+    "savedPlaces",
+    () => supabaseIsPlaceSaved(destination, name),
+    () => localIsPlaceSaved(destination, name),
+  );
+}
+
+export function savePlace(place) {
+  return withSupabaseFallback(
+    "savedPlaces",
+    () => supabaseSavePlace(place),
+    () => localSavePlace(place),
+  );
 }
 
 export function removePlace(id) {
-  const updatedPlaces = readAllPlaces().filter((place) => place.id !== id);
-  writeAllPlaces(updatedPlaces);
-  return updatedPlaces;
+  return withSupabaseFallback(
+    "savedPlaces",
+    () => supabaseRemovePlace(id),
+    () => localRemovePlace(id),
+  );
 }
 
 export function toggleVisited(id) {
-  const updatedPlaces = readAllPlaces().map((place) =>
-    place.id === id ? { ...place, visited: !place.visited } : place
+  return withSupabaseFallback(
+    "savedPlaces",
+    () => supabaseToggleVisited(id),
+    () => localToggleVisited(id),
   );
-  writeAllPlaces(updatedPlaces);
-  return updatedPlaces;
 }

@@ -1,22 +1,45 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import SavedPlaceCard from "../../components/MyPlaces/SavedPlaceCard";
 import EmptyState from "../../components/EmptyState/EmptyState";
 import { getSavedPlaces, removePlace, toggleVisited } from "../../utils/savedPlacesStorage";
 import "./MyPlaces.css";
 
 function MyPlaces() {
-  // Lazy initializer: reads LocalStorage exactly once, on first render.
-  const [places, setPlaces] = useState(() => getSavedPlaces());
+  const [places, setPlaces] = useState([]);
+  // Supabase's first load is a network round-trip, unlike the old
+  // synchronous LocalStorage read — this just holds off rendering the
+  // "No saved places yet" empty state until that first load actually
+  // resolves, so it can't flash before the real list arrives.
+  const [hasLoaded, setHasLoaded] = useState(false);
+
+  useEffect(() => {
+    let isCancelled = false;
+
+    getSavedPlaces().then((result) => {
+      if (!isCancelled) {
+        setPlaces(result);
+        setHasLoaded(true);
+      }
+    });
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
 
   // removePlace()/toggleVisited() both return the FULL updated array
   // (see utils/savedPlacesStorage.js), so we can set state directly
-  // from their return value instead of re-reading LocalStorage.
+  // from their return value instead of re-reading storage.
   function handleRemove(placeId) {
-    setPlaces(removePlace(placeId));
+    removePlace(placeId).then(setPlaces);
   }
 
   function handleToggleVisited(placeId) {
-    setPlaces(toggleVisited(placeId));
+    toggleVisited(placeId).then(setPlaces);
+  }
+
+  if (!hasLoaded) {
+    return <main className="page container" />;
   }
 
   if (places.length === 0) {
