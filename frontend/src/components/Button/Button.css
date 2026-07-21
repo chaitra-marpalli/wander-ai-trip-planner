@@ -13,10 +13,12 @@
   justify-content: center;
   gap: var(--space-sm);
   font-weight: 600;
+  letter-spacing: -0.01em;
   border-radius: var(--radius-full);
   white-space: nowrap;
-  transition: transform var(--transition-fast), box-shadow var(--transition-fast),
-    background var(--transition-fast), color var(--transition-fast);
+  transition: transform var(--transition-spring), box-shadow var(--transition-base),
+    background var(--transition-fast), color var(--transition-fast),
+    border-color var(--transition-fast);
 }
 
 .btn:active {
@@ -51,18 +53,18 @@
 
 /* ---------- Variants ---------- */
 
-/* Primary: solid fill, used for the main call-to-action. A flat solid
-   color rather than a gradient/glow, matching the calm design direction. */
+/* Primary: rich indigo gradient fill with a soft violet glow — the
+   main call-to-action, styled to feel like the premium anchor action
+   on the page. */
 .btn--primary {
-  background: var(--color-primary);
-  color: #ffffff;
+  background: var(--gradient-primary);
+  color: var(--color-on-primary);
   box-shadow: var(--shadow-sm);
 }
 
 .btn--primary:hover:not(:disabled) {
   transform: translateY(-2px) scale(1.02);
-  background: var(--color-primary-dark);
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-glow);
 }
 
 /* Secondary: glass / outline style, used for lower-emphasis actions */
@@ -77,6 +79,7 @@
 .btn--secondary:hover:not(:disabled) {
   border-color: var(--color-primary);
   color: var(--color-primary);
+  transform: translateY(-1px);
 }
 
 /* Ghost: text-only, used inside cards / minor actions */

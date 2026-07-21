@@ -7,7 +7,7 @@
   padding: var(--space-lg) 0;
   /* A gentle fade+rise every time the step changes, so moving between
      questions feels smooth instead of an abrupt content swap. */
-  animation: step-in var(--transition-slow);
+  animation: step-in var(--transition-spring);
 }
 
 @keyframes step-in {
@@ -60,12 +60,13 @@
   border: 2px solid var(--color-border);
   color: var(--color-text);
   text-align: center;
-  transition: border-color var(--transition-fast);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .wizard-text-input:focus {
   outline: none;
   border-color: var(--color-primary);
+  box-shadow: var(--shadow-glow);
 }
 
 .wizard-text-input::placeholder {
@@ -90,6 +91,12 @@
   border: var(--glass-border);
   border-radius: var(--radius-md);
   text-align: left;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.wizard-review__row:hover {
+  border-color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
 }
 
 .wizard-review__label {

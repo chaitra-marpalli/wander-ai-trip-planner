@@ -6,103 +6,109 @@
   instead of hardcoding values, so the whole app's look can be changed
   by editing only this file.
 
-  DESIGN DIRECTION: a calm, warm, "interview-friendly" light theme —
-  warm beige/off-white background, white cards, subtle shadows, a
-  muted taupe/brown + sage green palette. Deliberately NOT neon,
-  NOT heavy gradients, NOT glowing shadows — flat, confident colors
-  and soft, low-contrast shadows instead. LIGHT is the default theme;
-  dark mode (via the navbar toggle) uses a complementary warm-dark
-  variant of the same palette, not a different color scheme.
+  DESIGN DIRECTION: a premium, elegant interface inspired by Apple
+  (clean neutral canvas, generous whitespace, crisp depth), Airbnb
+  (warm coral accent, soft rounded cards, confident imagery) and
+  Linear (indigo/violet primary, glassy panels, glowing focus states,
+  expo-out "spring" motion). LIGHT is the default theme; dark mode
+  (via the navbar toggle) is a true near-black Linear-style surface —
+  same tokens, same accent colors, just inverted for depth.
 */
 
 :root {
-  /* ---------- Brand colors (taupe/brown primary, sage accent) ---------- */
-  --color-primary: #8b6f47; /* taupe/brown */
-  --color-primary-light: #a98f68;
-  --color-primary-dark: #6e5636;
-  --color-accent: #8faf9d; /* sage green */
-  --color-secondary: #8faf9d; /* alias — this palette uses one accent, not three */
-  --color-success: #6b9080;
-  --color-danger: #b3543e;
+  /* ---------- Brand colors (indigo/violet primary, coral accent) ---------- */
+  --color-primary: #5750e8;
+  --color-primary-light: #7c76f0;
+  --color-primary-dark: #4038c7;
+  --color-accent: #ff6b57; /* warm coral — Airbnb-style warmth, used sparingly */
+  --color-secondary: #ff6b57; /* alias — this palette uses one accent, not three */
+  --color-success: #22b573;
+  --color-danger: #e5484d;
 
-  /* A near-solid, low-contrast gradient (two close shades of the same
-     hue) rather than a vivid multi-hue diagonal — reads as a
-     sophisticated flat color, not a flashy effect. Used sparingly. */
-  --gradient-primary: linear-gradient(135deg, #8b6f47 0%, #a98f68 100%);
+  /* Vivid but sophisticated gradients — used sparingly for CTAs, progress
+     fills, and decorative accents, not as a background wash. */
+  --gradient-primary: linear-gradient(135deg, #6c63ff 0%, #4f46e5 100%);
+  --gradient-accent: linear-gradient(135deg, #ff8a65 0%, #ff6b57 100%);
   --gradient-hero-overlay: linear-gradient(
     180deg,
-    rgba(45, 38, 30, 0.2) 0%,
-    rgba(45, 38, 30, 0.78) 100%
+    rgba(11, 11, 20, 0.15) 0%,
+    rgba(11, 11, 20, 0.82) 100%
   );
 
   /* ---------- Light theme surface colors (the default) ---------- */
-  --color-bg: #f8f5f0; /* warm beige/off-white */
+  --color-bg: #f7f7fb; /* clean, cool near-white — the Apple-style canvas */
   --color-bg-secondary: #ffffff;
-  --color-surface: rgba(255, 255, 255, 0.75);
+  --color-surface: rgba(255, 255, 255, 0.72);
   --color-surface-solid: #ffffff;
-  --color-border: rgba(60, 50, 40, 0.1);
+  --color-border: rgba(20, 20, 43, 0.08);
 
   /* ---------- Text colors ---------- */
-  --color-text: #2e2a24;
-  --color-text-secondary: #6b6055;
-  --color-text-muted: #9c9186;
-  --color-text-on-dark: #f8f5f0;
+  --color-text: #14141f;
+  --color-text-secondary: #5b5b72;
+  --color-text-muted: #9797a8;
+  --color-text-on-dark: #f7f7fb;
+  --color-on-primary: #ffffff; /* text/icon color placed on a solid primary/accent fill */
 
-  /* ---------- Shadows: soft, warm-toned, NOT heavy/glowing ---------- */
-  --shadow-sm: 0 2px 8px rgba(60, 50, 40, 0.06);
-  --shadow-md: 0 6px 20px rgba(60, 50, 40, 0.08);
-  --shadow-lg: 0 12px 32px rgba(60, 50, 40, 0.12);
-  --shadow-glow: 0 4px 16px rgba(139, 111, 71, 0.18);
+  /* ---------- Shadows: layered + soft, with a colored glow for premium
+     hover/focus states (used sparingly, mainly primary CTAs) ---------- */
+  --shadow-sm: 0 1px 2px rgba(20, 20, 43, 0.04), 0 2px 8px rgba(20, 20, 43, 0.05);
+  --shadow-md: 0 4px 16px rgba(20, 20, 43, 0.07), 0 12px 32px rgba(20, 20, 43, 0.06);
+  --shadow-lg: 0 12px 32px rgba(20, 20, 43, 0.1), 0 24px 64px rgba(20, 20, 43, 0.1);
+  --shadow-glow: 0 8px 28px rgba(87, 80, 232, 0.32);
 
-  /* ---------- Glassmorphism (used sparingly — mainly the navbar) ---------- */
-  --glass-blur: 14px;
-  --glass-border: 1px solid rgba(255, 255, 255, 0.5);
+  /* ---------- Glassmorphism ---------- */
+  --glass-blur: 20px;
+  --glass-border: 1px solid rgba(255, 255, 255, 0.6);
 
-  /* ---------- Radius: 12-16px for cards, per the design brief ---------- */
+  /* ---------- Radius: soft, generous — the "premium card" feel ---------- */
   --radius-sm: 12px;
-  --radius-md: 14px;
-  --radius-lg: 16px;
+  --radius-md: 18px;
+  --radius-lg: 24px;
   --radius-full: 999px;
 
   /* ---------- Spacing scale ---------- */
   --space-xs: 4px;
   --space-sm: 8px;
   --space-md: 16px;
-  --space-lg: 24px;
-  --space-xl: 40px;
-  --space-2xl: 64px;
+  --space-lg: 28px;
+  --space-xl: 48px;
+  --space-2xl: 96px;
 
   /* ---------- Typography ---------- */
-  --font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui,
+    sans-serif;
 
   /* ---------- Motion ---------- */
   --transition-fast: 150ms ease;
   --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-slow: 450ms cubic-bezier(0.4, 0, 0.2, 1);
+  /* Expo-out "spring" easing — reserved for premium micro-interactions:
+     modal/step entrances, card hovers, selected states. */
+  --transition-spring: 550ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 /* ---------- Dark theme override ---------- */
-/* Same variable names, a warm-dark complement to the same taupe/sage
-   palette — not a different color scheme. Every component using
-   var(--color-bg) etc. updates automatically when this is active. */
+/* Same variable names, a true near-black Linear-style surface — not a
+   different color scheme, just the same indigo/coral palette inverted
+   for depth. Every component using var(--color-bg) etc. updates
+   automatically when this is active. */
 :root[data-theme="dark"] {
-  --color-bg: #211d18;
-  --color-bg-secondary: #2b2620;
-  --color-surface: rgba(43, 38, 32, 0.65);
-  --color-surface-solid: #2b2620;
-  --color-border: rgba(255, 255, 255, 0.08);
+  --color-bg: #0b0b10;
+  --color-bg-secondary: #131318;
+  --color-surface: rgba(255, 255, 255, 0.06);
+  --color-surface-solid: #16161d;
+  --color-border: rgba(255, 255, 255, 0.09);
 
-  --color-text: #f3efe8;
-  --color-text-secondary: #c9c0b4;
-  --color-text-muted: #8a8175;
-  --color-text-on-dark: #f8f5f0;
+  --color-text: #f2f2f6;
+  --color-text-secondary: #b7b7c6;
+  --color-text-muted: #6e6e80;
 
-  --color-primary-light: #c2a87e;
+  --color-primary-light: #8b85f5;
 
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
-  --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.32);
-  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.4);
-  --shadow-glow: 0 4px 16px rgba(139, 111, 71, 0.3);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.55);
+  --shadow-glow: 0 8px 32px rgba(124, 118, 240, 0.45);
 
-  --glass-border: 1px solid rgba(255, 255, 255, 0.08);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.1);
 }

@@ -1,3 +1,67 @@
-/* Home.jsx currently has no page-specific layout of its own — its
-   sections (Hero, TripWizard, Dashboard) each bring their own styles.
-   This file is kept as a placeholder for any future Home-only styling. */
+/*
+  Home.css
+  --------
+  Home.jsx's own sections (HeroCarousel, DestinationScrollRow,
+  CategoryGrid, FeatureCards, StatsCounter, Testimonials, Footer) are
+  wrapped in a single ".ott-landing" div. This block is the ONE place
+  that defines the always-dark, OTT-platform-style palette they all
+  share (coral/salmon accent on near-black, dark glass cards) — every
+  other component's CSS just consumes these via var(--ott-*).
+
+  Deliberately scoped to this one class instead of touching theme.css:
+  the rest of the app (Navbar, Trip Wizard, Dashboard, About, Contact,
+  My Places) keeps using the existing light/dark theme system exactly
+  as before. Real OTT apps (Netflix, JioHotstar) are always dark
+  regardless of system theme, so this landing page doesn't participate
+  in that toggle at all — it's a fixed look, like theirs.
+
+  Non-color tokens (spacing, radius scale shape, transition timing)
+  are reused directly from theme.css (var(--space-lg) etc.) since
+  those aren't theme-dependent — only color/glass/shadow needed a
+  local, always-dark set.
+*/
+.ott-landing {
+  --ott-bg: #0b0f19;
+  --ott-bg-elevated: #12172a;
+
+  --ott-text: #f5f4f2;
+  --ott-text-muted: #a3a8ba;
+  --ott-heading: #ffd9c2;
+
+  --ott-glass: rgba(255, 255, 255, 0.05);
+  --ott-glass-strong: rgba(255, 255, 255, 0.09);
+  --ott-glass-border: 1px solid rgba(255, 255, 255, 0.1);
+
+  --ott-accent: #ff6b57;
+  --ott-accent-light: #ff9478;
+  --ott-gradient-accent: linear-gradient(135deg, #ff8a65 0%, #ff6b57 100%);
+
+  --ott-radius-lg: 24px;
+  --ott-radius-md: 18px;
+
+  --ott-shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+  --ott-shadow-lg: 0 20px 48px rgba(0, 0, 0, 0.45);
+  --ott-shadow-glow: 0 8px 28px rgba(255, 107, 87, 0.35);
+
+  background: var(--ott-bg);
+  color: var(--ott-text);
+}
+
+.ott-landing__section {
+  padding: var(--space-2xl) 0;
+}
+
+.ott-landing__section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  margin-bottom: var(--space-lg);
+}
+
+.ott-landing__section-title {
+  font-size: clamp(1.4rem, 3vw, 1.9rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--ott-text);
+}

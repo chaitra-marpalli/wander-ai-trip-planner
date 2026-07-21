@@ -4,6 +4,11 @@
   border-radius: var(--radius-md);
   overflow: hidden;
   margin-bottom: var(--space-md);
+  transition: box-shadow var(--transition-base);
+}
+
+.itinerary-day:hover {
+  box-shadow: var(--shadow-sm);
 }
 
 .itinerary-day__header {
@@ -19,8 +24,8 @@
   flex-shrink: 0;
   padding: var(--space-xs) var(--space-sm);
   border-radius: var(--radius-full);
-  background: var(--color-primary);
-  color: #fff;
+  background: var(--gradient-primary);
+  color: var(--color-on-primary);
   font-size: 0.75rem;
   font-weight: 700;
 }
@@ -33,7 +38,7 @@
 
 .itinerary-day__chevron {
   color: var(--color-text-muted);
-  transition: transform var(--transition-fast);
+  transition: transform var(--transition-spring);
 }
 
 .itinerary-day__chevron--open {
@@ -72,8 +77,8 @@
   position: absolute;
   left: 0;
   top: 8px;
-  width: 6px;
-  height: 6px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: var(--color-primary);
+  background: var(--gradient-primary);
 }

@@ -59,7 +59,7 @@ function isStepValid(stepIndex, answers) {
   - onGenerate: called with the final answers object when the user
     clicks "Generate My Trip" on the review screen
 */
-function TripWizard({ isOpen, onClose, onGenerate }) {
+function TripWizard({ isOpen, onClose, onGenerate, initialDestination = "" }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState(INITIAL_ANSWERS);
 
@@ -98,6 +98,19 @@ function TripWizard({ isOpen, onClose, onGenerate }) {
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "";
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
+  // The wizard modal stays mounted (just hidden) between opens, so a
+  // plain useState(INITIAL_ANSWERS) initializer would only ever apply
+  // once, on the very first mount — this re-seeds the destination
+  // every time the wizard actually opens, using whatever the hero
+  // search box (or any future caller) passed in as a starting point.
+  useEffect(() => {
+    if (isOpen) {
+      setAnswers({ ...INITIAL_ANSWERS, destination: initialDestination });
+      setStepIndex(0);
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen]);
 

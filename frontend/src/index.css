@@ -7,6 +7,10 @@
   styles (those live next to each component, e.g. Navbar.css).
 */
 
+/* theme.css declares Inter as the font stack — actually load it so the
+   app renders in the font it claims to, instead of silently falling
+   back to the OS default UI font. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
 @import "./styles/theme.css";
 
 /* A simple, safe reset. We don't use a heavy reset library because
@@ -26,6 +30,8 @@ body {
   background-color: var(--color-bg);
   color: var(--color-text);
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   transition: background-color var(--transition-base), color var(--transition-base);
 }
 
@@ -52,6 +58,22 @@ ol {
   list-style: none;
 }
 
+/* A soft, on-brand text selection color instead of the harsh browser
+   default blue — small detail, big "premium" feel. */
+::selection {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+/* Consistent, visible-but-tasteful keyboard focus ring across the app —
+   only shown for keyboard navigation (`:focus-visible`), never on
+   mouse click, so it never looks like a stray outline bug. */
+:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
+}
+
 /* Reusable container to keep page content centered with consistent
    left/right padding on every page. */
 .container {
@@ -73,11 +95,19 @@ ol {
 /* Custom scrollbar — small polish detail for a premium feel */
 ::-webkit-scrollbar {
   width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-primary);
+  background: var(--color-border);
   border-radius: var(--radius-full);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+  transition: background var(--transition-fast);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-primary-light);
+  background-clip: padding-box;
 }

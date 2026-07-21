@@ -9,6 +9,7 @@
 
 .my-places__subtitle {
   color: var(--color-text-secondary);
+  line-height: 1.6;
   margin-top: var(--space-xs);
 }
 

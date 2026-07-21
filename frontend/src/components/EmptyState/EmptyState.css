@@ -10,18 +10,29 @@
 }
 
 .empty-state__icon {
-  font-size: 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 88px;
   margin-bottom: var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  border: var(--glass-border);
+  box-shadow: var(--shadow-sm);
+  font-size: 3rem;
 }
 
 .empty-state__title {
   font-size: 1.4rem;
   font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--color-text);
 }
 
 .empty-state__message {
   color: var(--color-text-secondary);
   max-width: 40ch;
+  line-height: 1.6;
   margin-bottom: var(--space-md);
 }

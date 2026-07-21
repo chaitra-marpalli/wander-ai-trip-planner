@@ -1,9 +1,16 @@
 .tips-card {
   padding: var(--space-lg);
   background: var(--color-surface);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
   border: var(--glass-border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-sm);
+  transition: box-shadow var(--transition-base);
+}
+
+.tips-card:hover {
+  box-shadow: var(--shadow-md);
 }
 
 .tips-card__title {
@@ -31,6 +38,15 @@
   content: "✓";
   position: absolute;
   left: 0;
-  color: var(--color-primary);
+  top: 1px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  border-radius: var(--radius-full);
+  background: var(--gradient-primary);
+  color: var(--color-on-primary);
+  font-size: 0.6rem;
   font-weight: 700;
 }
