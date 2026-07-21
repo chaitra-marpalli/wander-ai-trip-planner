@@ -3,10 +3,10 @@
   ----------------------
   Logs every successfully generated trip plan (see
   hooks/useTripPlanner.js), backed by Supabase when configured and
-  reachable, falling back to LocalStorage otherwise. Write-only from
-  the app's current UI's point of view — there's no "Trip History"
-  page yet, this just makes sure the data is captured so one can be
-  built later without a migration.
+  reachable, falling back to LocalStorage otherwise. Read by the
+  My Places page's "Saved Trips" tab, which lets a past trip's full
+  itinerary be reopened (via useTripPlanner's viewSavedTrip) without
+  spending another Gemini call, and removed via removeTripFromHistory.
 */
 
 import { supabase, getAnonymousUserId } from "../services/supabaseClient";
@@ -53,6 +53,12 @@ function localGetTripHistory() {
   return readLocalHistory();
 }
 
+function localRemoveTrip(id) {
+  const updated = readLocalHistory().filter((entry) => entry.id !== id);
+  writeLocalHistory(updated);
+  return updated;
+}
+
 async function supabaseSaveTrip(tripData) {
   const userId = await getAnonymousUserId();
   const { error } = await supabase.from(TABLE).insert({
@@ -85,6 +91,13 @@ async function supabaseGetTripHistory() {
   }));
 }
 
+async function supabaseRemoveTrip(id) {
+  const userId = await getAnonymousUserId();
+  const { error } = await supabase.from(TABLE).delete().eq("id", id).eq("user_id", userId);
+  if (error) throw error;
+  return supabaseGetTripHistory();
+}
+
 export function saveTripToHistory(tripData) {
   return withSupabaseFallback(
     "tripHistory",
@@ -95,4 +108,12 @@ export function saveTripToHistory(tripData) {
 
 export function getTripHistory() {
   return withSupabaseFallback("tripHistory", supabaseGetTripHistory, localGetTripHistory);
+}
+
+export function removeTripFromHistory(id) {
+  return withSupabaseFallback(
+    "tripHistory",
+    () => supabaseRemoveTrip(id),
+    () => localRemoveTrip(id),
+  );
 }

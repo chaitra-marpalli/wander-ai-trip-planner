@@ -2,15 +2,14 @@ import { Link } from "react-router-dom";
 import "./EmptyState.css";
 
 /*
-  EmptyState.jsx — a generic "nothing here yet" message, built once so
-  any page that can be empty (My Places today, potentially others
-  later) shows the same friendly pattern: icon, title, message, and an
-  optional call-to-action link.
+  EmptyState.jsx — a generic "nothing here yet" message. Currently only
+  used by My Places, so it's styled with the same always-dark ".ott-landing"
+  tokens as that page rather than the global light/dark theme.
 
-  It renders a plain <Link> styled with the same ".btn" classes from
-  Button.css rather than the <Button> component itself, because Button
-  always renders a real <button> (for onClick handlers) — here we need
-  actual navigation to another route, which is what <Link> is for.
+  Renders a plain <Link> (not the shared <Button>) since we need actual
+  navigation to another route — styled with its own scoped class
+  instead of Button.css's classes, since those use the app's global
+  indigo palette, which would clash with this component's coral theme.
 */
 function EmptyState({ icon, title, message, actionLabel, actionTo }) {
   return (
@@ -21,7 +20,7 @@ function EmptyState({ icon, title, message, actionLabel, actionTo }) {
       <h2 className="empty-state__title">{title}</h2>
       <p className="empty-state__message">{message}</p>
       {actionLabel && actionTo && (
-        <Link to={actionTo} className="btn btn--primary btn--md">
+        <Link to={actionTo} className="empty-state__action">
           {actionLabel}
         </Link>
       )}

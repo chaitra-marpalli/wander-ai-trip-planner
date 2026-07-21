@@ -1,0 +1,132 @@
+.trending-trips__track {
+  display: flex;
+  gap: var(--space-md);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  padding: var(--space-xs) var(--space-xs) var(--space-lg);
+  margin: calc(var(--space-xs) * -1);
+  scrollbar-width: none;
+}
+
+.trending-trips__track::-webkit-scrollbar {
+  display: none;
+}
+
+.trip-card {
+  flex: 0 0 auto;
+  width: 260px;
+  scroll-snap-align: start;
+  border-radius: var(--ott-radius-md);
+  overflow: hidden;
+  background: var(--ott-glass);
+  border: var(--ott-glass-border);
+  box-shadow: var(--ott-shadow-md);
+  transition: transform var(--transition-spring), box-shadow var(--transition-base);
+}
+
+.trip-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--ott-shadow-lg);
+}
+
+.trip-card__media-wrap {
+  position: relative;
+  aspect-ratio: 4 / 2.6;
+}
+
+.trip-card__media {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+      120% 100% at 20% 20%,
+      rgba(255, 107, 87, 0.3) 0%,
+      transparent 55%
+    ),
+    var(--ott-bg-elevated);
+}
+
+.trip-card__media--shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.07) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: destination-shimmer 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trip-card__media--shimmer::after {
+    animation: none;
+  }
+}
+
+.trip-card__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 500ms ease, transform var(--transition-spring);
+}
+
+.trip-card__photo--visible {
+  opacity: 1;
+}
+
+.trip-card:hover .trip-card__photo {
+  transform: scale(1.06);
+}
+
+.trip-card__days {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  padding: 3px var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--ott-gradient-accent);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.trip-card__footer {
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.trip-card__title {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--ott-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trip-card__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: var(--ott-text-muted);
+}
+
+.trip-card__price {
+  font-weight: 600;
+  color: var(--ott-text);
+}
+
+@media (max-width: 480px) {
+  .trip-card {
+    width: 210px;
+  }
+}

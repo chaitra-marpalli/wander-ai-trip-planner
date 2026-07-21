@@ -1,0 +1,199 @@
+.saved-trip-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--ott-radius-md);
+  overflow: hidden;
+  background: var(--ott-glass);
+  border: var(--ott-glass-border);
+  box-shadow: var(--ott-shadow-md);
+  transition: transform var(--transition-spring), box-shadow var(--transition-base),
+    border-color var(--transition-fast);
+}
+
+.saved-trip-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--ott-shadow-lg);
+  border-color: rgba(255, 107, 87, 0.3);
+}
+
+.saved-trip-card__media {
+  position: relative;
+  aspect-ratio: 4 / 2.4;
+  background: radial-gradient(
+      120% 100% at 20% 20%,
+      rgba(255, 107, 87, 0.3) 0%,
+      transparent 55%
+    ),
+    var(--ott-bg-elevated);
+}
+
+.saved-trip-card__media--shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.07) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: saved-trip-shimmer 1.8s ease-in-out infinite;
+}
+
+@keyframes saved-trip-shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .saved-trip-card__media--shimmer::after {
+    animation: none;
+  }
+}
+
+.saved-trip-card__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+
+.saved-trip-card__photo--visible {
+  opacity: 1;
+}
+
+.saved-trip-card__scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 35%, rgba(4, 6, 12, 0.92) 100%);
+}
+
+.saved-trip-card__days {
+  position: absolute;
+  top: var(--space-sm);
+  left: var(--space-sm);
+  padding: 3px var(--space-sm);
+  border-radius: var(--radius-full);
+  background: var(--ott-gradient-accent);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.saved-trip-card__info {
+  position: absolute;
+  left: var(--space-md);
+  right: var(--space-md);
+  bottom: var(--space-sm);
+}
+
+.saved-trip-card__name {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #fff;
+}
+
+.saved-trip-card__generated {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.75);
+  margin-top: 2px;
+}
+
+.saved-trip-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  padding: var(--space-md);
+  flex: 1;
+}
+
+.saved-trip-card__overview {
+  font-size: 0.86rem;
+  color: var(--ott-text-muted);
+  line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.saved-trip-card__budget {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--space-xs);
+  border-top: var(--ott-glass-border);
+}
+
+.saved-trip-card__budget-label {
+  font-size: 0.75rem;
+  color: var(--ott-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.saved-trip-card__budget-value {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ott-accent-light);
+}
+
+.saved-trip-card__actions {
+  display: flex;
+  gap: var(--space-sm);
+  margin-top: auto;
+  padding-top: var(--space-sm);
+}
+
+.saved-trip-card__action {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--radius-full);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.saved-trip-card__action--primary {
+  background: var(--ott-gradient-accent);
+  color: #fff;
+  transition: transform var(--transition-spring), box-shadow var(--transition-base);
+}
+
+.saved-trip-card__action--primary:hover {
+  transform: translateY(-1px) scale(1.02);
+  box-shadow: var(--ott-shadow-glow);
+}
+
+.saved-trip-card__action-icon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  border: var(--ott-glass-border);
+  color: var(--ott-text);
+  font-size: 0.9rem;
+  transition: background var(--transition-fast), color var(--transition-fast);
+}
+
+.saved-trip-card__action-icon:hover {
+  background: #e5484d;
+  color: #fff;
+}

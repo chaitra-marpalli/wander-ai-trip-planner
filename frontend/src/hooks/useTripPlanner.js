@@ -126,5 +126,18 @@ export function useTripPlanner() {
     setLastAnswers(null);
   }, []);
 
-  return { status, tripData, error, generateTrip, retry, reset };
+  // Loads a previously-generated trip (from tripHistoryStorage, via My
+  // Places' "Saved Trips" tab) straight into the success state — no
+  // API call, since we already have its full saved tripData. Cancels
+  // any in-flight generateTrip() the same way reset() does, so an
+  // old request can't clobber this with stale data a moment later.
+  const viewSavedTrip = useCallback((savedTripData) => {
+    activeRequestRef.current?.abort();
+    activeRequestRef.current = null;
+    setError(null);
+    setTripData(savedTripData);
+    setStatus("success");
+  }, []);
+
+  return { status, tripData, error, generateTrip, retry, reset, viewSavedTrip };
 }

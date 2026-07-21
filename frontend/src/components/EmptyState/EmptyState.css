@@ -17,9 +17,9 @@
   height: 88px;
   margin-bottom: var(--space-sm);
   border-radius: var(--radius-full);
-  background: var(--color-surface);
-  border: var(--glass-border);
-  box-shadow: var(--shadow-sm);
+  background: var(--ott-glass);
+  border: var(--ott-glass-border);
+  box-shadow: var(--ott-shadow-md);
   font-size: 3rem;
 }
 
@@ -27,12 +27,31 @@
   font-size: 1.4rem;
   font-weight: 700;
   letter-spacing: -0.02em;
-  color: var(--color-text);
+  color: var(--ott-heading);
 }
 
 .empty-state__message {
-  color: var(--color-text-secondary);
+  color: var(--ott-text-muted);
   max-width: 40ch;
   line-height: 1.6;
   margin-bottom: var(--space-md);
+}
+
+.empty-state__action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-xl);
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  font-size: 0.95rem;
+  background: var(--ott-gradient-accent);
+  color: #fff;
+  box-shadow: var(--ott-shadow-glow);
+  transition: transform var(--transition-spring), box-shadow var(--transition-base);
+}
+
+.empty-state__action:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 10px 32px rgba(255, 107, 87, 0.45);
 }

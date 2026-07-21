@@ -1,6 +1,12 @@
 /*
   TripWizard.css — the modal overlay + card shell.
   Step-specific content styling lives in WizardStepLayout.css instead.
+
+  The card is now a large, near-fullscreen immersive card with its own
+  ambient full-bleed photo background (matching the Home/About/Contact
+  full-bleed treatment) — but it's still a real dismissible modal
+  (backdrop click / Escape / ✕ all still close it), just much bigger
+  than the original small centered card.
 */
 
 .wizard-overlay {
@@ -12,7 +18,7 @@
   justify-content: center;
   padding: var(--space-lg);
 
-  background: rgba(11, 11, 20, 0.6);
+  background: rgba(6, 8, 14, 0.7);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   animation: overlay-in var(--transition-base);
@@ -29,16 +35,13 @@
 
 .wizard-modal {
   position: relative;
-  width: 100%;
-  max-width: 560px;
-  max-height: 90vh;
-  overflow-y: auto;
+  width: min(1100px, 94vw);
+  height: min(760px, 90vh);
+  overflow: hidden;
 
-  background: var(--color-surface-solid);
-  border: var(--glass-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-lg);
-  padding: var(--space-xl);
+  background: var(--ott-bg);
+  border-radius: 28px;
+  box-shadow: var(--ott-shadow-lg);
 
   animation: modal-in var(--transition-spring);
 }
@@ -54,45 +57,220 @@
   }
 }
 
+/* ---------- Ambient background photo (same fetch-and-fade idiom as
+   every other hero in the app) ---------- */
+.wizard-modal__bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(
+      120% 100% at 15% 10%,
+      rgba(255, 107, 87, 0.35) 0%,
+      transparent 55%
+    ),
+    radial-gradient(120% 100% at 85% 90%, rgba(120, 90, 220, 0.3) 0%, transparent 55%),
+    var(--ott-bg);
+}
+
+.wizard-modal__bg--shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, 0.06) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: wizard-shimmer-sweep 1.8s ease-in-out infinite;
+}
+
+@keyframes wizard-shimmer-sweep {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wizard-modal__bg--shimmer::after {
+    animation: none;
+  }
+}
+
+.wizard-modal__bg-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 700ms ease;
+}
+
+.wizard-modal__bg-photo--visible {
+  opacity: 1;
+}
+
+.wizard-modal__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 8, 14, 0.78) 0%,
+    rgba(6, 8, 14, 0.6) 40%,
+    rgba(6, 8, 14, 0.85) 100%
+  );
+}
+
 .wizard-modal__close {
   position: absolute;
   top: var(--space-md);
   right: var(--space-md);
-  width: 32px;
-  height: 32px;
+  z-index: 3;
+  width: 34px;
+  height: 34px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  color: var(--color-text-secondary);
+  background: var(--ott-glass);
+  border: var(--ott-glass-border);
+  color: var(--ott-text-muted);
   transition: background var(--transition-fast), color var(--transition-fast),
     transform var(--transition-spring);
 }
 
 .wizard-modal__close:hover {
-  background: var(--color-bg);
-  color: var(--color-primary);
+  background: var(--ott-gradient-accent);
+  color: #fff;
   transform: rotate(90deg);
 }
 
+/* ---------- Foreground content ---------- */
+.wizard-modal__inner {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: var(--space-xl) var(--space-2xl);
+}
+
+.wizard-modal__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-md);
+}
+
+.wizard-modal__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-md);
+  border-radius: var(--radius-full);
+  background: var(--ott-glass);
+  border: var(--ott-glass-border);
+  color: var(--ott-text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: color var(--transition-fast), background var(--transition-fast);
+}
+
+.wizard-modal__back:hover {
+  color: var(--ott-text);
+  background: var(--ott-glass-strong);
+}
+
+.wizard-modal__step-label {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--ott-text-muted);
+}
+
 .wizard-modal__body {
-  min-height: 260px;
+  flex: 1;
+  min-height: 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  overflow-y: auto;
+  padding: var(--space-md) 0;
 }
 
 .wizard-modal__footer {
   display: flex;
   justify-content: flex-end;
-  gap: var(--space-md);
-  margin-top: var(--space-lg);
   padding-top: var(--space-lg);
-  border-top: 1px solid var(--color-border);
 }
 
-@media (max-width: 480px) {
+.wizard-modal__footer-right {
+  display: flex;
+  gap: var(--space-md);
+}
+
+/* Wizard-specific buttons instead of the shared <Button> component —
+   the shared one uses the app's global indigo palette (needed for
+   Dashboard/TripError), which would clash with this modal's coral
+   theme. Same idea as Contact.css's own submit button. */
+.wizard-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-xl);
+  border-radius: var(--radius-full);
+  font-weight: 700;
+  font-size: 0.95rem;
+  transition: transform var(--transition-spring), box-shadow var(--transition-base),
+    background var(--transition-fast), color var(--transition-fast);
+}
+
+.wizard-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.wizard-btn--primary {
+  background: var(--ott-gradient-accent);
+  color: #fff;
+  box-shadow: var(--ott-shadow-glow);
+}
+
+.wizard-btn--primary:hover:not(:disabled) {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 10px 32px rgba(255, 107, 87, 0.45);
+}
+
+.wizard-btn--secondary {
+  background: var(--ott-glass);
+  border: var(--ott-glass-border);
+  color: var(--ott-text-muted);
+}
+
+.wizard-btn--secondary:hover:not(:disabled) {
+  background: var(--ott-glass-strong);
+  color: var(--ott-text);
+}
+
+@media (max-width: 640px) {
   .wizard-modal {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--ott-radius-lg);
+  }
+
+  .wizard-modal__inner {
     padding: var(--space-lg);
+  }
+
+  .wizard-overlay {
+    padding: 0;
   }
 }

@@ -20,6 +20,11 @@ function OptionCard({ icon, label, description, selected, onClick }) {
       onClick={onClick}
       aria-pressed={selected}
     >
+      {selected && (
+        <span className="option-card__check" aria-hidden="true">
+          ✓
+        </span>
+      )}
       {icon && <span className="option-card__icon">{icon}</span>}
       <span className="option-card__label">{label}</span>
       {description && <span className="option-card__description">{description}</span>}

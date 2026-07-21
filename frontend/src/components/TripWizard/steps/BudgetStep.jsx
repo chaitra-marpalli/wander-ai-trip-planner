@@ -12,8 +12,8 @@ function BudgetStep({ value, currency, onChange }) {
 
   return (
     <WizardStepLayout
-      title="What's your total budget?"
-      subtitle="For the whole trip — currency detected automatically from your destination"
+      title="What's your budget range?"
+      subtitle="This helps us suggest the best options for you."
     >
       <div className="wizard-step__options-grid">
         {budgetRanges.map((range) => (
@@ -21,6 +21,7 @@ function BudgetStep({ value, currency, onChange }) {
             key={range.id}
             icon={range.icon}
             label={range.label}
+            description={range.description}
             selected={value === range.id}
             onClick={() => onChange(range.id)}
           />

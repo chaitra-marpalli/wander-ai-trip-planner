@@ -3,18 +3,15 @@ import { FEATURES } from "../../data/features";
 import "./FeatureCards.css";
 
 /*
-  FeatureCards.jsx — glass cards describing what the app does. Most
-  are purely descriptive; "Saved Trips" is the one that maps to a real
-  existing route (see features.js's optional `to` field), so it
-  renders as a <Link> reusing that route rather than a plain div.
+  FeatureCards.jsx — a compact icon+label+description strip describing
+  what the app does. Most items are purely descriptive; "Save &
+  Organize" is the one that maps to a real existing route (see
+  features.js's optional `to` field), so it renders as a <Link>
+  reusing that route rather than a plain div.
 */
 function FeatureCards() {
   return (
     <div className="feature-cards-section">
-      <div className="ott-landing__section-head">
-        <h2 className="ott-landing__section-title">Everything You Need</h2>
-      </div>
-
       <div className="feature-cards">
         {FEATURES.map((feature) => {
           const CardTag = feature.to ? Link : "div";
@@ -22,9 +19,13 @@ function FeatureCards() {
 
           return (
             <CardTag key={feature.id} className="feature-card" {...cardProps}>
-              <span className="feature-card__icon">{feature.icon}</span>
-              <h3 className="feature-card__label">{feature.label}</h3>
-              <p className="feature-card__description">{feature.description}</p>
+              <span className="feature-card__icon" aria-hidden="true">
+                {feature.icon}
+              </span>
+              <div className="feature-card__text">
+                <h3 className="feature-card__label">{feature.label}</h3>
+                <p className="feature-card__description">{feature.description}</p>
+              </div>
             </CardTag>
           );
         })}

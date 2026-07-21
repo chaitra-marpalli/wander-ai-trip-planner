@@ -5,6 +5,7 @@
   text-align: center;
   gap: var(--space-lg);
   padding: var(--space-lg) 0;
+  width: 100%;
   /* A gentle fade+rise every time the step changes, so moving between
      questions feels smooth instead of an abrupt content swap. */
   animation: step-in var(--transition-spring);
@@ -23,15 +24,20 @@
 
 .wizard-step__title {
   font-size: clamp(1.4rem, 3vw, 1.9rem);
-  font-weight: 700;
-  color: var(--color-text);
+  font-weight: 800;
+  color: var(--ott-heading);
   letter-spacing: -0.02em;
 }
 
 .wizard-step__subtitle {
-  color: var(--color-text-secondary);
+  color: var(--ott-text-muted);
   font-size: 0.95rem;
   margin-top: calc(var(--space-xs) * -1);
+}
+
+.wizard-step__hint {
+  font-size: 0.85rem;
+  color: var(--ott-text-muted);
 }
 
 .wizard-step__content {
@@ -52,25 +58,25 @@
 /* Shared text input styling (used by the Destination step) */
 .wizard-text-input {
   width: 100%;
-  max-width: 380px;
+  max-width: 420px;
   padding: var(--space-md) var(--space-lg);
   font-size: 1.1rem;
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  border: 2px solid var(--color-border);
-  color: var(--color-text);
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.06);
+  border: 2px solid var(--ott-glass-border);
+  color: var(--ott-text);
   text-align: center;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .wizard-text-input:focus {
   outline: none;
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-glow);
+  border-color: var(--ott-accent);
+  box-shadow: var(--ott-shadow-glow);
 }
 
 .wizard-text-input::placeholder {
-  color: var(--color-text-muted);
+  color: var(--ott-text-muted);
 }
 
 /* Review step: a list of question/answer rows */
@@ -79,6 +85,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
+  max-height: 100%;
 }
 
 .wizard-review__row {
@@ -87,33 +94,33 @@
   align-items: center;
   gap: var(--space-md);
   padding: var(--space-md);
-  background: var(--color-surface);
-  border: var(--glass-border);
-  border-radius: var(--radius-md);
+  background: var(--ott-glass);
+  border: var(--ott-glass-border);
+  border-radius: var(--ott-radius-md);
   text-align: left;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 
 .wizard-review__row:hover {
-  border-color: var(--color-primary);
-  box-shadow: var(--shadow-sm);
+  border-color: var(--ott-accent);
+  box-shadow: var(--ott-shadow-md);
 }
 
 .wizard-review__label {
   font-weight: 600;
-  color: var(--color-text-secondary);
+  color: var(--ott-text-muted);
   font-size: 0.85rem;
 }
 
 .wizard-review__value {
-  color: var(--color-text);
+  color: var(--ott-text);
   font-weight: 500;
 }
 
 .wizard-review__edit {
   font-size: 0.85rem;
   font-weight: 600;
-  color: var(--color-primary);
+  color: var(--ott-accent-light);
 }
 
 .wizard-review__edit:hover {

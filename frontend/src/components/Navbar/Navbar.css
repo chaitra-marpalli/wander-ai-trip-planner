@@ -1,45 +1,74 @@
 /*
   NAVBAR.CSS
   ----------
-  The glassmorphism effect comes from 3 things working together:
-  1. A semi-transparent background (var(--color-surface))
-  2. backdrop-filter: blur(...) — blurs whatever is BEHIND the element
-  3. A subtle 1px border to catch the light and define the edge
+  The navbar is a single persistent header shown on every page (see
+  App.jsx — it's rendered outside <Routes>), so unlike the rest of the
+  app it does NOT follow the light/dark theme toggle: it always uses
+  this fixed dark, coral-accented look, matching the OTT-style Home
+  landing page (HeroCarousel/Home.css's ".ott-landing" tokens). These
+  --nav-* custom properties are its own self-contained copy of that
+  same palette (kept local rather than reused from ".ott-landing"
+  since the navbar isn't a descendant of that wrapper).
+
+  Structure: ".navbar__inner" is the full-bleed dark bar (edge to edge,
+  no rounded corners/margin — a flush masthead, not a floating pill);
+  ".navbar__content" is the centered, max-width row of actual content
+  inside it. Splitting these two is what lets the background span the
+  full viewport width while the logo/links/actions still line up with
+  the rest of the page's centered content.
 */
 
 .navbar {
+  --nav-bg: rgba(11, 15, 25, 0.82);
+  --nav-border: 1px solid rgba(255, 255, 255, 0.08);
+  --nav-text: #f5f4f2;
+  --nav-text-muted: rgba(245, 244, 242, 0.65);
+  --nav-accent: #ff6b57;
+  --nav-gradient: linear-gradient(135deg, #ff8a65 0%, #ff6b57 100%);
+  --nav-glow: 0 8px 28px rgba(255, 107, 87, 0.35);
+
   position: sticky;
   top: 0;
   z-index: 100;
   width: 100%;
-  padding: var(--space-md) 0;
 }
 
 .navbar__inner {
+  width: 100%;
+  background: var(--nav-bg);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border-bottom: var(--nav-border);
+  transition: background var(--transition-base);
+}
+
+.navbar__content {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-lg);
-
-  background: var(--color-surface);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
-  border: var(--glass-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-
   padding: var(--space-sm) var(--space-lg);
-  transition: background var(--transition-base), box-shadow var(--transition-base);
 }
 
 .navbar__logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
   font-size: 1.4rem;
   font-weight: 800;
   letter-spacing: -0.03em;
-  background: var(--gradient-primary);
+  background: var(--nav-gradient);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+.navbar__logo-icon {
+  width: 18px;
+  height: 18px;
+  transform: rotate(20deg);
+  color: var(--nav-accent);
+  fill: var(--nav-accent);
 }
 
 .navbar__links {
@@ -52,26 +81,37 @@
   position: relative;
   font-size: 0.95rem;
   font-weight: 500;
-  color: var(--color-text-secondary);
+  color: var(--nav-text-muted);
   padding: var(--space-sm) var(--space-md);
   border-radius: var(--radius-full);
   transition: color var(--transition-fast), background var(--transition-fast);
 }
 
 .navbar__link:hover {
-  color: var(--color-text);
-  background: var(--color-bg);
+  color: var(--nav-text);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .navbar__link--active {
-  color: var(--color-on-primary);
-  background: var(--gradient-primary);
-  box-shadow: var(--shadow-glow);
+  color: var(--nav-accent);
 }
 
 .navbar__link--active:hover {
-  color: var(--color-on-primary);
-  background: var(--gradient-primary);
+  color: var(--nav-accent);
+  background: transparent;
+}
+
+/* Thin gradient underline instead of a filled pill — matches the OTT
+   reference's Home/My Places/About/Contact tabs. */
+.navbar__link--active::after {
+  content: "";
+  position: absolute;
+  left: var(--space-md);
+  right: var(--space-md);
+  bottom: 4px;
+  height: 2px;
+  border-radius: var(--radius-full);
+  background: var(--nav-gradient);
 }
 
 .navbar__actions {
@@ -80,30 +120,81 @@
   gap: var(--space-sm);
 }
 
+/* ---------- Theme toggle: a sliding pill switch ---------- */
 .navbar__theme-toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 56px;
+  height: 30px;
+  padding: 3px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.08);
+  border: var(--nav-border);
+  transition: background var(--transition-fast);
+}
+
+.navbar__theme-toggle-icon {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: var(--radius-full);
-  color: var(--color-text);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  transition: transform var(--transition-spring), background var(--transition-fast),
-    color var(--transition-fast), box-shadow var(--transition-fast);
+  width: 20px;
+  height: 20px;
+  margin-left: 2px;
+  color: rgba(245, 244, 242, 0.55);
+  transition: color var(--transition-base);
+}
+
+.navbar__theme-toggle-icon svg {
+  width: 14px;
+  height: 14px;
+}
+
+.navbar__theme-toggle-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f5efe6;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-spring);
+}
+
+.navbar__theme-toggle--dark .navbar__theme-toggle-thumb {
+  transform: translateX(26px);
+  background: var(--nav-gradient);
+}
+
+.navbar__theme-toggle--dark .navbar__theme-toggle-icon {
+  color: var(--nav-accent);
 }
 
 .navbar__theme-toggle:hover {
-  transform: scale(1.08) rotate(-8deg);
-  background: var(--gradient-primary);
-  color: var(--color-on-primary);
-  box-shadow: var(--shadow-glow);
+  background: rgba(255, 255, 255, 0.12);
 }
 
-.navbar__theme-toggle svg {
-  width: 20px;
-  height: 20px;
+/* ---------- "Plan a Trip" global CTA ---------- */
+.navbar__cta {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-sm) var(--space-lg);
+  border-radius: var(--radius-full);
+  font-size: 0.9rem;
+  font-weight: 700;
+  white-space: nowrap;
+  background: var(--nav-gradient);
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--transition-spring), box-shadow var(--transition-base);
+}
+
+.navbar__cta:hover {
+  transform: translateY(-1px) scale(1.02);
+  box-shadow: var(--nav-glow);
 }
 
 /* Hamburger button — hidden by default, only shown below the mobile
@@ -118,39 +209,35 @@
   width: 40px;
   height: 40px;
   border-radius: var(--radius-full);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
+  background: rgba(255, 255, 255, 0.06);
+  border: var(--nav-border);
   transition: background var(--transition-fast), border-color var(--transition-fast);
 }
 
 .navbar__menu-toggle:hover {
-  border-color: var(--color-primary);
+  border-color: var(--nav-accent);
 }
 
 .navbar__menu-toggle span {
   width: 18px;
   height: 2px;
   border-radius: var(--radius-full);
-  background: var(--color-text);
+  background: var(--nav-text);
   transition: background var(--transition-fast);
 }
 
-/* The mobile dropdown panel — same glass style as the navbar pill
-   itself, positioned just below it. Only rendered when open (see
-   Navbar.jsx), and only ever shown on small screens via this file's
-   media query. */
+/* The mobile dropdown panel — same dark bar look, positioned just
+   below it. Only rendered when open (see Navbar.jsx), and only ever
+   shown on small screens via this file's media query. */
 .navbar__mobile-menu {
   display: flex;
   flex-direction: column;
   gap: var(--space-sm);
-  margin-top: var(--space-sm);
-  padding: var(--space-md) var(--space-lg);
-  background: var(--color-surface);
-  backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
-  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.6);
-  border: var(--glass-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+  background: var(--nav-bg);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  border-bottom: var(--nav-border);
   animation: mobile-menu-in var(--transition-spring);
 }
 
@@ -175,6 +262,10 @@
    + dropdown instead. */
 @media (max-width: 640px) {
   .navbar__links--desktop {
+    display: none;
+  }
+
+  .navbar__cta {
     display: none;
   }
 

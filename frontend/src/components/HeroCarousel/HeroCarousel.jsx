@@ -90,8 +90,6 @@ function HeroCarousel({ onPlanTrip }) {
     onPlanTrip(destinationInput.trim());
   }
 
-  const activeDestination = SLIDES[activeIndex];
-
   return (
     <section
       className="hero-carousel"
@@ -147,19 +145,9 @@ function HeroCarousel({ onPlanTrip }) {
             aria-label="Destination"
           />
           <button type="submit" className="hero-search__btn">
-            Plan Trip <span aria-hidden="true">✈️</span>
+            Plan Trip <span aria-hidden="true">✦</span>
           </button>
         </form>
-
-        <div className="hero-carousel__caption" key={activeDestination.id}>
-          <span className="hero-carousel__caption-name">
-            {activeDestination.name}, {activeDestination.country}
-          </span>
-          <span className="hero-carousel__caption-sep" aria-hidden="true">
-            •
-          </span>
-          <span className="hero-carousel__caption-tagline">{activeDestination.tagline}</span>
-        </div>
       </div>
 
       <div className="hero-carousel__dots" role="tablist" aria-label="Destination slides">

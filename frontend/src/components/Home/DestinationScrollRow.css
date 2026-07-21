@@ -1,7 +1,13 @@
 .destination-row__nav {
   display: flex;
-  gap: var(--space-xs);
+  align-items: center;
+  gap: var(--space-md);
   flex-shrink: 0;
+}
+
+.destination-row__view-all {
+  font-size: 0.85rem;
+  color: var(--ott-text-muted);
 }
 
 .destination-row__nav-btn {
@@ -120,20 +126,6 @@
   position: absolute;
   inset: 0;
   background: linear-gradient(180deg, transparent 45%, rgba(4, 6, 12, 0.88) 100%);
-}
-
-.destination-card__rating {
-  position: absolute;
-  top: var(--space-sm);
-  right: var(--space-sm);
-  padding: 3px var(--space-sm);
-  border-radius: var(--radius-full);
-  background: rgba(11, 15, 25, 0.55);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #ffd166;
 }
 
 .destination-card__info {

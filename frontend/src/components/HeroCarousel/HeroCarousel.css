@@ -80,16 +80,21 @@
   }
 }
 
-/* Dark gradient overlay so text stays readable over any photo */
+/* Dark scrim, strongest on the left (where the text sits) fading out
+   toward the right (where the photo itself should read clearly) —
+   plus a light bottom vignette so the search box always has contrast
+   to sit on regardless of what's in the photo behind it. */
 .hero-slide__scrim {
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    180deg,
-    rgba(11, 15, 25, 0.55) 0%,
-    rgba(11, 15, 25, 0.35) 40%,
-    rgba(11, 15, 25, 0.85) 100%
-  );
+      90deg,
+      rgba(6, 8, 14, 0.92) 0%,
+      rgba(6, 8, 14, 0.72) 30%,
+      rgba(6, 8, 14, 0.32) 55%,
+      rgba(6, 8, 14, 0.05) 78%
+    ),
+    linear-gradient(180deg, rgba(6, 8, 14, 0.1) 0%, rgba(6, 8, 14, 0.05) 55%, rgba(6, 8, 14, 0.55) 100%);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -99,7 +104,8 @@
   }
 }
 
-/* ---------- Arrows ---------- */
+/* ---------- Arrows (revealed on hover/focus, hidden otherwise for a
+   clean, uncluttered default look) ---------- */
 .hero-carousel__nav {
   position: absolute;
   top: 50%;
@@ -116,7 +122,14 @@
   -webkit-backdrop-filter: blur(16px);
   border: var(--ott-glass-border);
   color: var(--ott-text);
-  transition: background var(--transition-fast), transform var(--transition-spring);
+  opacity: 0;
+  transition: opacity var(--transition-base), background var(--transition-fast),
+    transform var(--transition-spring);
+}
+
+.hero-carousel:hover .hero-carousel__nav,
+.hero-carousel:focus-within .hero-carousel__nav {
+  opacity: 1;
 }
 
 .hero-carousel__nav:hover {
@@ -137,16 +150,16 @@
   right: var(--space-lg);
 }
 
-/* ---------- Foreground content ---------- */
+/* ---------- Foreground content — left-aligned over the photo ---------- */
 .hero-carousel__content {
   position: relative;
   z-index: 2;
   height: 100%;
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
-  text-align: center;
+  text-align: left;
   gap: var(--space-md);
   padding-top: var(--space-2xl);
   padding-bottom: var(--space-2xl);
@@ -162,26 +175,26 @@
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: var(--ott-glass-border);
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ott-accent-light);
+  color: rgba(245, 244, 242, 0.85);
 }
 
 .hero-carousel__heading {
-  font-size: clamp(2.4rem, 5.5vw, 4.4rem);
+  font-size: clamp(2.4rem, 5.5vw, 4.2rem);
   font-weight: 800;
   letter-spacing: -0.03em;
   line-height: 1.08;
-  max-width: 18ch;
+  max-width: 14ch;
   color: var(--ott-heading);
 }
 
 .hero-carousel__subtitle {
-  font-size: clamp(1rem, 1.5vw, 1.2rem);
-  color: var(--ott-text-muted);
-  max-width: 46ch;
+  font-size: clamp(1rem, 1.5vw, 1.15rem);
+  color: rgba(245, 244, 242, 0.82);
+  max-width: 38ch;
   line-height: 1.6;
 }
 
@@ -247,38 +260,7 @@
   box-shadow: 0 10px 32px rgba(255, 107, 87, 0.45);
 }
 
-/* ---------- Active slide caption ---------- */
-.hero-carousel__caption {
-  display: flex;
-  align-items: center;
-  gap: var(--space-sm);
-  margin-top: var(--space-sm);
-  font-size: 0.9rem;
-  color: var(--ott-text-muted);
-  animation: hero-caption-in var(--transition-slow);
-}
-
-@keyframes hero-caption-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.hero-carousel__caption-name {
-  font-weight: 700;
-  color: var(--ott-text);
-}
-
-.hero-carousel__caption-sep {
-  opacity: 0.5;
-}
-
-/* ---------- Dots ---------- */
+/* ---------- Dots (revealed on hover/focus, same as arrows) ---------- */
 .hero-carousel__dots {
   position: absolute;
   bottom: var(--space-lg);
@@ -287,6 +269,13 @@
   z-index: 3;
   display: flex;
   gap: var(--space-xs);
+  opacity: 0;
+  transition: opacity var(--transition-base);
+}
+
+.hero-carousel:hover .hero-carousel__dots,
+.hero-carousel:focus-within .hero-carousel__dots {
+  opacity: 1;
 }
 
 .hero-carousel__dot {
@@ -335,14 +324,5 @@
     width: 100%;
     justify-content: center;
     order: 2;
-  }
-
-  .hero-carousel__caption {
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .hero-carousel__caption-sep {
-    display: none;
   }
 }

@@ -45,7 +45,6 @@ function DestinationCard({ destination }) {
         )}
       </div>
       <div className="destination-card__scrim" aria-hidden="true" />
-      <span className="destination-card__rating">★ {destination.rating}</span>
       <div className="destination-card__info">
         <h3 className="destination-card__name">{destination.name}</h3>
         <p className="destination-card__meta">
@@ -77,6 +76,7 @@ function DestinationScrollRow({ title, destinations }) {
       <div className="ott-landing__section-head">
         <h2 className="ott-landing__section-title">{title}</h2>
         <div className="destination-row__nav">
+          <span className="destination-row__view-all">View all</span>
           <button
             type="button"
             className="destination-row__nav-btn"

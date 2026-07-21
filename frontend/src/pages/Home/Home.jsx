@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import HeroCarousel from "../../components/HeroCarousel/HeroCarousel";
 import DestinationScrollRow from "../../components/Home/DestinationScrollRow";
-import CategoryGrid from "../../components/Home/CategoryGrid";
+import TrendingTrips from "../../components/Home/TrendingTrips";
 import FeatureCards from "../../components/Home/FeatureCards";
 import StatsCounter from "../../components/Home/StatsCounter";
 import Testimonials from "../../components/Home/Testimonials";
@@ -22,7 +23,9 @@ const CONTINUE_EXPLORING = [...DESTINATIONS].reverse();
 function Home() {
   const [isWizardOpen, setIsWizardOpen] = useState(false);
   const [pendingDestination, setPendingDestination] = useState("");
-  const { status, tripData, error, generateTrip, retry, reset } = useTripPlanner();
+  const { status, tripData, error, generateTrip, retry, reset, viewSavedTrip } = useTripPlanner();
+  const location = useLocation();
+  const navigate = useNavigate();
 
   // Called by the hero search box's "Plan Trip" button — carries
   // whatever destination was typed there into the wizard's first step.
@@ -30,6 +33,27 @@ function Home() {
     setPendingDestination(destination);
     setIsWizardOpen(true);
   }
+
+  // The Navbar's global "Plan a Trip" button (visible on every page,
+  // not just Home) works by navigating here with router state instead
+  // of a new shared context — plain ordinary React Router navigation,
+  // not a new state-management layer. Consume it once, then clear it
+  // from history so browser back/forward doesn't re-open the wizard.
+  //
+  // "View Itinerary" on My Places' Saved Trips tab uses the exact same
+  // pattern to reopen a past trip's full itinerary here, straight into
+  // the Dashboard, via viewSavedTrip() — no new Gemini call needed
+  // since the full tripData was already saved.
+  useEffect(() => {
+    if (location.state?.openWizard) {
+      handlePlanTrip("");
+      navigate(location.pathname, { replace: true, state: {} });
+    } else if (location.state?.viewTripData) {
+      viewSavedTrip(location.state.viewTripData);
+      navigate(location.pathname, { replace: true, state: {} });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
 
   function handleGenerateTrip(answers) {
     setIsWizardOpen(false);
@@ -51,7 +75,7 @@ function Home() {
           </div>
 
           <div className="container ott-landing__section">
-            <CategoryGrid />
+            <TrendingTrips />
           </div>
 
           <div className="container ott-landing__section">

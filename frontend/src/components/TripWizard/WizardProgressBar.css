@@ -1,29 +1,49 @@
 .wizard-progress {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-xs);
-  margin-bottom: var(--space-lg);
-}
-
-.wizard-progress__track {
+  align-items: center;
   width: 100%;
+}
+
+.wizard-progress__segment {
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.wizard-progress__segment:last-child {
+  flex: 0 0 auto;
+}
+
+.wizard-progress__dot {
+  flex-shrink: 0;
+  width: 8px;
   height: 8px;
-  border-radius: var(--radius-full);
-  background: var(--color-border);
-  overflow: hidden;
+  border-radius: 50%;
+  background: var(--ott-glass-strong);
+  transition: background var(--transition-fast), transform var(--transition-spring), width var(--transition-base),
+    height var(--transition-base);
 }
 
-.wizard-progress__fill {
-  height: 100%;
-  border-radius: var(--radius-full);
-  background: var(--gradient-primary);
-  box-shadow: var(--shadow-glow);
-  transition: width var(--transition-slow);
+.wizard-progress__dot--done {
+  background: var(--ott-accent);
 }
 
-.wizard-progress__label {
-  align-self: flex-end;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--color-text-muted);
+.wizard-progress__dot--current {
+  width: 14px;
+  height: 14px;
+  background: var(--ott-gradient-accent);
+  box-shadow: var(--ott-shadow-glow);
+}
+
+.wizard-progress__line {
+  flex: 1;
+  height: 2px;
+  margin: 0 4px;
+  background: var(--ott-glass-strong);
+  border-radius: var(--radius-full);
+  transition: background var(--transition-slow);
+}
+
+.wizard-progress__line--done {
+  background: var(--ott-gradient-accent);
 }

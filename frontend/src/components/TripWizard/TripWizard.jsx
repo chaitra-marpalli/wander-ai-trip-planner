@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import Button from "../Button/Button";
 import { useDestinationCurrency } from "../../hooks/useDestinationCurrency";
+import { getDestinationImage } from "../../services/imageService";
+import { getBudgetRanges, INTEREST_OPTIONS } from "../../data/wizardOptions";
 import WizardProgressBar from "./WizardProgressBar";
+import IntroStep from "./steps/IntroStep";
 import DestinationStep from "./steps/DestinationStep";
 import DaysStep from "./steps/DaysStep";
 import TravellersStep from "./steps/TravellersStep";
@@ -12,9 +14,19 @@ import StayStep from "./steps/StayStep";
 import ReviewStep from "./steps/ReviewStep";
 import "./TripWizard.css";
 
-// 7 questions + 1 review screen = 8 total steps.
-const TOTAL_STEPS = 8;
-const REVIEW_STEP_INDEX = TOTAL_STEPS - 1;
+// Step indices — named instead of magic numbers since they're
+// referenced from several places (validity checks, skip defaults,
+// the render switch, ReviewStep's "edit" links).
+const STEP_INTRO = 0;
+const STEP_DESTINATION = 1;
+const STEP_DAYS = 2;
+const STEP_BUDGET = 3;
+const STEP_TRAVEL_STYLE = 4;
+const STEP_TRAVELLERS = 5;
+const STEP_INTERESTS = 6;
+const STEP_STAY = 7;
+const STEP_REVIEW = 8;
+const TOTAL_STEPS = 9;
 
 const INITIAL_ANSWERS = {
   destination: "",
@@ -26,27 +38,23 @@ const INITIAL_ANSWERS = {
   stayPreference: "",
 };
 
-// Each function checks whether the answer for that step index is
-// "complete enough" to allow clicking Next. Index in this array must
-// line up with the step order used in renderCurrentStep() below.
+// Whether the answer for that step index is "complete enough" to allow
+// clicking Next. Steps with a NumberStepper (Days/Travellers) are
+// always valid since that control never has an "unset" state.
 function isStepValid(stepIndex, answers) {
   switch (stepIndex) {
-    case 0:
+    case STEP_DESTINATION:
       return answers.destination.trim().length > 0;
-    case 1:
-      return answers.days >= 1;
-    case 2:
-      return answers.travellers >= 1;
-    case 3:
+    case STEP_BUDGET:
       return answers.budget !== "";
-    case 4:
+    case STEP_TRAVEL_STYLE:
       return answers.travelStyle !== "";
-    case 5:
+    case STEP_INTERESTS:
       return answers.interests.length > 0;
-    case 6:
+    case STEP_STAY:
       return answers.stayPreference !== "";
     default:
-      return true; // review step
+      return true; // intro, days, travellers, review
   }
 }
 
@@ -58,14 +66,33 @@ function isStepValid(stepIndex, answers) {
   - onClose: called when the user closes/cancels the wizard
   - onGenerate: called with the final answers object when the user
     clicks "Generate My Trip" on the review screen
+  - initialDestination: optional starting value for the destination
+    field (see Home.jsx's hero search box)
 */
 function TripWizard({ isOpen, onClose, onGenerate, initialDestination = "" }) {
   const [stepIndex, setStepIndex] = useState(0);
   const [answers, setAnswers] = useState(INITIAL_ANSWERS);
+  const [backgroundImage, setBackgroundImage] = useState(null);
+  const [isBackgroundPhotoVisible, setIsBackgroundPhotoVisible] = useState(false);
 
   // Detects which currency the Budget step should show, based on the
   // destination typed so far (debounced — see the hook itself).
   const { currency } = useDestinationCurrency(answers.destination);
+
+  // One ambient background photo for the whole flow (not per-step —
+  // the reference design uses the same scene throughout), fetched via
+  // the same getDestinationImage pipeline used everywhere else in the
+  // app. A generic query since this is mood/atmosphere, not tied to
+  // whatever destination the user eventually types.
+  useEffect(() => {
+    let isCancelled = false;
+    getDestinationImage("scenic travel adventure sunset mountains").then((result) => {
+      if (!isCancelled) setBackgroundImage(result);
+    });
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
 
   // If the detected currency CHANGES after a budget tier was already
   // picked (e.g. user goes back and switches the destination from a
@@ -133,11 +160,36 @@ function TripWizard({ isOpen, onClose, onGenerate, initialDestination = "" }) {
   }
 
   function goToNextStep() {
-    setStepIndex((current) => Math.min(current + 1, REVIEW_STEP_INDEX));
+    setStepIndex((current) => Math.min(current + 1, STEP_REVIEW));
   }
 
   function goToPreviousStep() {
     setStepIndex((current) => Math.max(current - 1, 0));
+  }
+
+  // Fills in a sensible default for whichever field belongs to the
+  // CURRENT step (only if it's still empty) and advances — lets a
+  // user bypass a question without leaving the backend a required
+  // field it would reject. Destination has no Skip button at all (see
+  // the footer below) since there's no safe default for it.
+  function handleSkip() {
+    setAnswers((previous) => {
+      const next = { ...previous };
+      if (stepIndex === STEP_BUDGET && !next.budget) {
+        next.budget = getBudgetRanges(currency)[0].id;
+      }
+      if (stepIndex === STEP_TRAVEL_STYLE && !next.travelStyle) {
+        next.travelStyle = "comfort";
+      }
+      if (stepIndex === STEP_INTERESTS && next.interests.length === 0) {
+        next.interests = [INTEREST_OPTIONS[0].id];
+      }
+      if (stepIndex === STEP_STAY && !next.stayPreference) {
+        next.stayPreference = "hotel";
+      }
+      return next;
+    });
+    goToNextStep();
   }
 
   function handleClose() {
@@ -157,23 +209,18 @@ function TripWizard({ isOpen, onClose, onGenerate, initialDestination = "" }) {
 
   function renderCurrentStep() {
     switch (stepIndex) {
-      case 0:
+      case STEP_INTRO:
+        return <IntroStep />;
+      case STEP_DESTINATION:
         return (
           <DestinationStep
             value={answers.destination}
             onChange={(value) => updateAnswer("destination", value)}
           />
         );
-      case 1:
+      case STEP_DAYS:
         return <DaysStep value={answers.days} onChange={(value) => updateAnswer("days", value)} />;
-      case 2:
-        return (
-          <TravellersStep
-            value={answers.travellers}
-            onChange={(value) => updateAnswer("travellers", value)}
-          />
-        );
-      case 3:
+      case STEP_BUDGET:
         return (
           <BudgetStep
             value={answers.budget}
@@ -181,16 +228,23 @@ function TripWizard({ isOpen, onClose, onGenerate, initialDestination = "" }) {
             onChange={(value) => updateAnswer("budget", value)}
           />
         );
-      case 4:
+      case STEP_TRAVEL_STYLE:
         return (
           <TravelStyleStep
             value={answers.travelStyle}
             onChange={(value) => updateAnswer("travelStyle", value)}
           />
         );
-      case 5:
+      case STEP_TRAVELLERS:
+        return (
+          <TravellersStep
+            value={answers.travellers}
+            onChange={(value) => updateAnswer("travellers", value)}
+          />
+        );
+      case STEP_INTERESTS:
         return <InterestsStep selected={answers.interests} onToggle={toggleInterest} />;
-      case 6:
+      case STEP_STAY:
         return (
           <StayStep
             value={answers.stayPreference}
@@ -202,14 +256,34 @@ function TripWizard({ isOpen, onClose, onGenerate, initialDestination = "" }) {
     }
   }
 
-  const isReviewStep = stepIndex === REVIEW_STEP_INDEX;
   const canGoNext = isStepValid(stepIndex, answers);
+  const isIntro = stepIndex === STEP_INTRO;
+  const isReview = stepIndex === STEP_REVIEW;
+  const isLoadingBackground = backgroundImage === null;
 
   return (
     // Clicking the dark backdrop closes the wizard. Clicking inside the
     // modal card itself must NOT close it, hence stopPropagation below.
     <div className="wizard-overlay" onClick={handleClose}>
       <div className="wizard-modal" onClick={(event) => event.stopPropagation()}>
+        <div
+          className={`wizard-modal__bg ${isLoadingBackground ? "wizard-modal__bg--shimmer" : ""}`}
+          aria-hidden="true"
+        />
+        {backgroundImage?.url && (
+          <img
+            src={backgroundImage.url}
+            alt=""
+            className={`wizard-modal__bg-photo ${
+              isBackgroundPhotoVisible ? "wizard-modal__bg-photo--visible" : ""
+            }`}
+            decoding="async"
+            aria-hidden="true"
+            onLoad={() => setIsBackgroundPhotoVisible(true)}
+          />
+        )}
+        <div className="wizard-modal__scrim" aria-hidden="true" />
+
         <button
           type="button"
           className="wizard-modal__close"
@@ -219,24 +293,74 @@ function TripWizard({ isOpen, onClose, onGenerate, initialDestination = "" }) {
           ✕
         </button>
 
-        <WizardProgressBar currentStep={stepIndex} totalSteps={TOTAL_STEPS} />
-
-        <div className="wizard-modal__body">{renderCurrentStep()}</div>
-
-        <div className="wizard-modal__footer">
-          {stepIndex > 0 && (
-            <Button variant="secondary" onClick={goToPreviousStep}>
-              Back
-            </Button>
+        <div className="wizard-modal__inner">
+          {!isIntro && (
+            <div className="wizard-modal__header">
+              <button type="button" className="wizard-modal__back" onClick={goToPreviousStep}>
+                ← Back
+              </button>
+              <span className="wizard-modal__step-label">
+                {isReview ? "Review" : `Step ${stepIndex} of ${TOTAL_STEPS - 2}`}
+              </span>
+            </div>
           )}
 
-          {isReviewStep ? (
-            <Button onClick={handleGenerateTrip}>Generate My Trip</Button>
-          ) : (
-            <Button onClick={goToNextStep} disabled={!canGoNext}>
-              Next
-            </Button>
+          {!isIntro && (
+            <WizardProgressBar currentStep={stepIndex - 1} totalSteps={TOTAL_STEPS - 1} />
           )}
+
+          <div className="wizard-modal__body">{renderCurrentStep()}</div>
+
+          <div className="wizard-modal__footer">
+            <div className="wizard-modal__footer-right">
+              {isIntro && (
+                <>
+                  <button
+                    type="button"
+                    className="wizard-btn wizard-btn--secondary"
+                    onClick={goToNextStep}
+                  >
+                    Skip All
+                  </button>
+                  <button type="button" className="wizard-btn wizard-btn--primary" onClick={goToNextStep}>
+                    Start Planning →
+                  </button>
+                </>
+              )}
+
+              {!isIntro && !isReview && (
+                <>
+                  {stepIndex !== STEP_DESTINATION && (
+                    <button
+                      type="button"
+                      className="wizard-btn wizard-btn--secondary"
+                      onClick={handleSkip}
+                    >
+                      Skip
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="wizard-btn wizard-btn--primary"
+                    onClick={goToNextStep}
+                    disabled={!canGoNext}
+                  >
+                    Next →
+                  </button>
+                </>
+              )}
+
+              {isReview && (
+                <button
+                  type="button"
+                  className="wizard-btn wizard-btn--primary"
+                  onClick={handleGenerateTrip}
+                >
+                  Generate My Trip ✨
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       </div>
     </div>

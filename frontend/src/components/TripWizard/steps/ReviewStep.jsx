@@ -13,27 +13,43 @@ function labelFor(list, id) {
   return match ? `${match.icon} ${match.label}` : "—";
 }
 
+// Step indices here must match TripWizard.jsx's STEP_* constants —
+// this is what "Edit" jumps back to for each row.
+const STEP_DESTINATION = 1;
+const STEP_DAYS = 2;
+const STEP_BUDGET = 3;
+const STEP_TRAVEL_STYLE = 4;
+const STEP_TRAVELLERS = 5;
+const STEP_INTERESTS = 6;
+const STEP_STAY = 7;
+
 // Final step: show everything the user picked before generating the trip.
 // `onEditStep` lets clicking a row jump straight back to that question.
 function ReviewStep({ answers, currency, onEditStep }) {
   const rows = [
-    { label: "Destination", value: answers.destination, stepIndex: 0 },
-    { label: "Days", value: `${answers.days} day${answers.days > 1 ? "s" : ""}`, stepIndex: 1 },
+    { label: "Destination", value: answers.destination || "—", stepIndex: STEP_DESTINATION },
+    { label: "Days", value: `${answers.days} day${answers.days > 1 ? "s" : ""}`, stepIndex: STEP_DAYS },
+    { label: "Budget", value: labelFor(getBudgetRanges(currency), answers.budget), stepIndex: STEP_BUDGET },
+    {
+      label: "Travel Style",
+      value: labelFor(TRAVEL_STYLES, answers.travelStyle),
+      stepIndex: STEP_TRAVEL_STYLE,
+    },
     {
       label: "Travellers",
       value: `${answers.travellers} traveller${answers.travellers > 1 ? "s" : ""}`,
-      stepIndex: 2,
+      stepIndex: STEP_TRAVELLERS,
     },
-    { label: "Budget", value: labelFor(getBudgetRanges(currency), answers.budget), stepIndex: 3 },
-    { label: "Travel Style", value: labelFor(TRAVEL_STYLES, answers.travelStyle), stepIndex: 4 },
     {
       label: "Interests",
-      value: answers.interests
-        .map((id) => labelFor(INTEREST_OPTIONS, id))
-        .join(", "),
-      stepIndex: 5,
+      value: answers.interests.map((id) => labelFor(INTEREST_OPTIONS, id)).join(", ") || "—",
+      stepIndex: STEP_INTERESTS,
     },
-    { label: "Stay Preference", value: labelFor(STAY_OPTIONS, answers.stayPreference), stepIndex: 6 },
+    {
+      label: "Stay Preference",
+      value: labelFor(STAY_OPTIONS, answers.stayPreference),
+      stepIndex: STEP_STAY,
+    },
   ];
 
   return (
